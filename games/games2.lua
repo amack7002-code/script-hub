@@ -1601,3 +1601,41 @@ if game.PlaceId == 112154382241395 then
     end
 })
 end
+
+--roblox event idk
+if game.PlaceId == 74205509034203 then
+    local hrp = character:WaitForChild("HumanoidRootPart")
+
+                _G.NotGames2 = false
+
+
+    local Mtab = window:CreateTab({ name = "idk", icon = 93364949241311 })
+
+    Mtab:CreateButton({
+        name = "Do 2006",
+        callback = function()
+            local TWEEN_SPEED = 50 
+
+            local parts = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10"}
+
+            for _, partName in pairs(parts) do
+                local targetPart = workspace:FindFirstChild(partName)
+                
+                if targetPart and targetPart:IsA("BasePart") then
+                    local distance = (targetPart.Position - hrp.Position).Magnitude
+                    local tweenTime = distance / TWEEN_SPEED
+                    
+                    local tweenInfo = TweenInfo.new(
+                        tweenTime,
+                        Enum.EasingStyle.Linear,
+                        Enum.EasingDirection.Out
+                    )
+                    
+                    local tween = tweenService:Create(hrp, tweenInfo, {CFrame = targetPart.CFrame})
+                    tween:Play()
+                    tween.Completed:Wait()
+                end
+            end
+        end,
+    })
+end
