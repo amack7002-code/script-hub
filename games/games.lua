@@ -134,222 +134,222 @@ if game.PlaceId == 155615604 then
 	local CombatTab = Window:CreateTab("Combat", "sword")
 	local GunModMode = 0 -- 0 = Off, 1 = Gun Mod
 
-local OldNamecall
+	local OldNamecall
 
-OldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
-	local method = getnamecallmethod()
-	
-	if method == "GetAttributes" and GunModMode == 1 then
-		local result = OldNamecall(self, ...)
+	OldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
+		local method = getnamecallmethod()
+		
+		if method == "GetAttributes" and GunModMode == 1 then
+			local result = OldNamecall(self, ...)
 
-		if typeof(result) == "table" then
-			result.AutoFire = true
-			result.FireRate = 0
-			result.Range = 555
-			result.Spread = 555
-			
-			-- You can uncomment these for more powerful mods later
-			-- result.MaxAmmo = 999
-			-- result.CurrentAmmo = 999
-			
-			-- print(self, "modded") -- optional
-		end
-
-		return result
-	end
-
-	return OldNamecall(self, ...)
-end)
-
-	local function findRemington()
-		for _, v in ipairs(workspace:GetDescendants()) do
-			if v:IsA("Model") and v.Name == "Remington 870" then
-				return v:FindFirstChildWhichIsA("BasePart")
+			if typeof(result) == "table" then
+				result.AutoFire = true
+				result.FireRate = 0
+				result.Range = 555
+				result.Spread = 555
+				
+				-- You can uncomment these for more powerful mods later
+				-- result.MaxAmmo = 999
+				-- result.CurrentAmmo = 999
+				
+				-- print(self, "modded") -- optional
 			end
+
+			return result
 		end
-		return nil
+
+		return OldNamecall(self, ...)
+	end)
+
+		local function findRemington()
+			for _, v in ipairs(workspace:GetDescendants()) do
+				if v:IsA("Model") and v.Name == "Remington 870" then
+					return v:FindFirstChildWhichIsA("BasePart")
+				end
+			end
+			return nil
+		end
+
+		-- Updated to accept a string (the name of the tool) instead of an instance
+		local function waitForTool(toolName)
+			local player = game.Players.LocalPlayer
+			local character = player.Character
+			local backpack = player.Backpack
+
+			repeat
+				task.wait()
+				-- Check if the tool exists in either the Character or Backpack
+				if character and character:FindFirstChild(toolName) then return end
+				if backpack and backpack:FindFirstChild(toolName) then return end
+			until false
+		end
+
+		local function hasRemington()
+		local player = game.Players.LocalPlayer
+
+		return player.Backpack:FindFirstChild("Remington 870")
+			or (player.Character and player.Character:FindFirstChild("Remington 870"))
 	end
 
-	-- Updated to accept a string (the name of the tool) instead of an instance
-	local function waitForTool(toolName)
+	local function getRem()
 		local player = game.Players.LocalPlayer
-		local character = player.Character
-		local backpack = player.Backpack
+
+		local character = player.Character or player.CharacterAdded:Wait()
+		local hrp = character:WaitForChild("HumanoidRootPart")
+
+		if hasRemington() then
+			return
+		end
+
+		local save = hrp.CFrame
+
+		local remPart = findRemington()
+		if not remPart then return end
+
+		hrp.CFrame = remPart.CFrame
+
+		firetouchinterest(hrp, remPart, 0)
+		task.wait()
+		firetouchinterest(hrp, remPart, 1)
 
 		repeat
 			task.wait()
-			-- Check if the tool exists in either the Character or Backpack
-			if character and character:FindFirstChild(toolName) then return end
-			if backpack and backpack:FindFirstChild(toolName) then return end
-		until false
-	end
+		until hasRemington() or not player.Character
 
-	local function hasRemington()
-	local player = game.Players.LocalPlayer
-
-	return player.Backpack:FindFirstChild("Remington 870")
-		or (player.Character and player.Character:FindFirstChild("Remington 870"))
-end
-
-local function getRem()
-	local player = game.Players.LocalPlayer
-
-	local character = player.Character or player.CharacterAdded:Wait()
-	local hrp = character:WaitForChild("HumanoidRootPart")
-
-	if hasRemington() then
-		return
-	end
-
-	local save = hrp.CFrame
-
-	local remPart = findRemington()
-	if not remPart then return end
-
-	hrp.CFrame = remPart.CFrame
-
-	firetouchinterest(hrp, remPart, 0)
-	task.wait()
-	firetouchinterest(hrp, remPart, 1)
-
-	repeat
-		task.wait()
-	until hasRemington() or not player.Character
-
-	if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
-		player.Character.HumanoidRootPart.CFrame = save
-	end
-end
-
-	local function findMP5()
-		for _, v in ipairs(workspace:GetDescendants()) do
-			if v:IsA("Model") and v.Name == "MP5" then
-				return v:FindFirstChildWhichIsA("BasePart")
-			end
+		if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+			player.Character.HumanoidRootPart.CFrame = save
 		end
-		return nil
 	end
 
-	local function hasMP5()
-	local player = game.Players.LocalPlayer
+		local function findMP5()
+			for _, v in ipairs(workspace:GetDescendants()) do
+				if v:IsA("Model") and v.Name == "MP5" then
+					return v:FindFirstChildWhichIsA("BasePart")
+				end
+			end
+			return nil
+		end
 
-	return player.Backpack:FindFirstChild("MP5")
-		or (player.Character and player.Character:FindFirstChild("MP5"))
-end
+		local function hasMP5()
+		local player = game.Players.LocalPlayer
 
-local function getMP5()
-	local player = game.Players.LocalPlayer
-
-	local character = player.Character or player.CharacterAdded:Wait()
-	local hrp = character:WaitForChild("HumanoidRootPart")
-
-	if hasMP5() then
-		return
+		return player.Backpack:FindFirstChild("MP5")
+			or (player.Character and player.Character:FindFirstChild("MP5"))
 	end
 
-	local save = hrp.CFrame
+	local function getMP5()
+		local player = game.Players.LocalPlayer
 
-	local mp5Part = findMP5()
-	if not mp5Part then
-		return
-	end
+		local character = player.Character or player.CharacterAdded:Wait()
+		local hrp = character:WaitForChild("HumanoidRootPart")
 
-	hrp.CFrame = mp5Part.CFrame
+		if hasMP5() then
+			return
+		end
 
-	firetouchinterest(hrp, mp5Part, 0)
-	task.wait()
-	firetouchinterest(hrp, mp5Part, 1)
+		local save = hrp.CFrame
 
-	repeat
+		local mp5Part = findMP5()
+		if not mp5Part then
+			return
+		end
+
+		hrp.CFrame = mp5Part.CFrame
+
+		firetouchinterest(hrp, mp5Part, 0)
 		task.wait()
-	until hasMP5() or not player.Character
+		firetouchinterest(hrp, mp5Part, 1)
 
-	if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
-		player.Character.HumanoidRootPart.CFrame = save
+		repeat
+			task.wait()
+		until hasMP5() or not player.Character
+
+		if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+			player.Character.HumanoidRootPart.CFrame = save
+		end
 	end
-end
 
-	CombatTab:CreateButton({
-		Name = "Gun Mod",
-		Callback = function()
-			GunModMode = 1
-			print("Gun Mod Enabled")
+		CombatTab:CreateButton({
+			Name = "Gun Mod",
+			Callback = function()
+				GunModMode = 1
+				print("Gun Mod Enabled")
+			end
+		})
+
+	local autoRem = false
+
+	CombatTab:CreateToggle({
+		Name = "Auto Get Remington",
+		CurrentValue = false,
+		Flag = "AutoRemington",
+		Callback = function(Value)
+			autoRem = Value
+
+			if autoRem then
+				task.spawn(function()
+					while autoRem do
+						pcall(getRem)
+						task.wait(0.5)
+					end
+				end)
+			end
 		end
 	})
 
-local autoRem = false
+		local autoMP5 = false
+	local autoMP5Thread
 
-CombatTab:CreateToggle({
-	Name = "Auto Get Remington",
-	CurrentValue = false,
-	Flag = "AutoRemington",
-	Callback = function(Value)
-		autoRem = Value
+	CombatTab:CreateToggle({
+		Name = "Auto Get MP5",
+		CurrentValue = false,
+		Flag = "AutoMP5",
+		Callback = function(Value)
+			autoMP5 = Value
 
-		if autoRem then
-			task.spawn(function()
-				while autoRem do
-					pcall(getRem)
-					task.wait(0.5)
-				end
+			if autoMP5 and not autoMP5Thread then
+				autoMP5Thread = task.spawn(function()
+					while autoMP5 do
+						pcall(function()
+							getMP5()
+						end)
+
+						task.wait(1)
+					end
+
+					autoMP5Thread = nil
+				end)
+			end
+		end
+	})
+
+	game.Players.LocalPlayer.CharacterAdded:Connect(function()
+		if autoMP5 then
+			task.wait(1) -- Wait for the character to fully load
+			pcall(function()
+				getMP5()
 			end)
 		end
-	end
-})
+	end)
 
-	local autoMP5 = false
-local autoMP5Thread
+		-- CombatTab:CreateButton({
+		-- 	Name = "OP Gun Mod",
+		-- 	Callback = function()
+		-- 		GunModMode = 2
+		-- 	end
+		-- })
 
-CombatTab:CreateToggle({
-	Name = "Auto Get MP5",
-	CurrentValue = false,
-	Flag = "AutoMP5",
-	Callback = function(Value)
-		autoMP5 = Value
-
-		if autoMP5 and not autoMP5Thread then
-			autoMP5Thread = task.spawn(function()
-				while autoMP5 do
-					pcall(function()
-						getMP5()
-					end)
-
-					task.wait(1)
-				end
-
-				autoMP5Thread = nil
-			end)
+		--========================
+		-- Teleport Tab
+		--========================
+		local TeleportTab = Window:CreateTab("Teleport", "compass")
+		local function teleportTo(pos)
+			if hrp then hrp.CFrame = CFrame.new(pos) end
 		end
-	end
-})
 
-game.Players.LocalPlayer.CharacterAdded:Connect(function()
-	if autoMP5 then
-		task.wait(1) -- Wait for the character to fully load
-		pcall(function()
-			getMP5()
-		end)
-	end
-end)
-
-	-- CombatTab:CreateButton({
-	-- 	Name = "OP Gun Mod",
-	-- 	Callback = function()
-	-- 		GunModMode = 2
-	-- 	end
-	-- })
-
-	--========================
-	-- Teleport Tab
-	--========================
-	local TeleportTab = Window:CreateTab("Teleport", "compass")
-	local function teleportTo(pos)
-		if hrp then hrp.CFrame = CFrame.new(pos) end
-	end
-
-	TeleportTab:CreateButton({ Name = "Police spawn", Callback = function() teleportTo(Vector3.new(836, 99.985, 2307)) end })
-	TeleportTab:CreateButton({ Name = "Prison Cells", Callback = function() teleportTo(Vector3.new(916, 99.98, 2456)) end })
-	TeleportTab:CreateButton({ Name = "Prison Roof",  Callback = function() teleportTo(Vector3.new(815, 118, 2365)) end })
+		TeleportTab:CreateButton({ Name = "Police spawn", Callback = function() teleportTo(Vector3.new(836, 99.985, 2307)) end })
+		TeleportTab:CreateButton({ Name = "Prison Cells", Callback = function() teleportTo(Vector3.new(916, 99.98, 2456)) end })
+		TeleportTab:CreateButton({ Name = "Prison Roof",  Callback = function() teleportTo(Vector3.new(815, 118, 2365)) end })
 end
 
 
@@ -6637,123 +6637,125 @@ end
 --========================
 --MM2
 --========================
-if game.PlaceId == 142823291 then
-	_G.NotGames1 = false
+--[[
+so like why the hell is this shitty ass scriptblox not allow murder mystery 2]]
+-- if game.PlaceId == 142823291 then
+-- 	_G.NotGames1 = false
 
-	IsLoaded = true
-	local AimbotTab = Window:CreateTab("MM2 Aimbot", 4483362458)
+-- 	IsLoaded = true
+-- 	local AimbotTab = Window:CreateTab("MM2 Aimbot", 4483362458)
 
-	local aimToggleKey   = Enum.KeyCode.E
-	local forceFPKey     = Enum.KeyCode.F
-	local togglePartKey  = Enum.KeyCode.Q
-	local ignoreTeamKey  = Enum.KeyCode.T
+-- 	local aimToggleKey   = Enum.KeyCode.E
+-- 	local forceFPKey     = Enum.KeyCode.F
+-- 	local togglePartKey  = Enum.KeyCode.Q
+-- 	local ignoreTeamKey  = Enum.KeyCode.T
 
-	local circleFOV
-	pcall(function()
-		circleFOV = Drawing.new("Circle")
-		circleFOV.Visible = true
-		circleFOV.Color = Color3.fromRGB(255, 255, 255)
-		circleFOV.Thickness = 2
-		circleFOV.NumSides = 100
-		circleFOV.Radius = circleRadius
-	end)
+-- 	local circleFOV
+-- 	pcall(function()
+-- 		circleFOV = Drawing.new("Circle")
+-- 		circleFOV.Visible = true
+-- 		circleFOV.Color = Color3.fromRGB(255, 255, 255)
+-- 		circleFOV.Thickness = 2
+-- 		circleFOV.NumSides = 100
+-- 		circleFOV.Radius = circleRadius
+-- 	end)
 
-	local aimbotToggle = AimbotTab:CreateToggle({
-		Name = "Enable Aimbot",
-		CurrentValue = true,
-		Flag = "AimbotEnabled",
-		Callback = function(val) aimbotEnabled = val end,
-	})
+-- 	local aimbotToggle = AimbotTab:CreateToggle({
+-- 		Name = "Enable Aimbot",
+-- 		CurrentValue = true,
+-- 		Flag = "AimbotEnabled",
+-- 		Callback = function(val) aimbotEnabled = val end,
+-- 	})
 
-	local ForceFPSToggle = AimbotTab:CreateToggle({
-		Name = "Force First Person (F)",
-		CurrentValue = forceFirstPerson,
-		Callback = function(v)
-			forceFirstPerson = v
-			LocalPlayer.CameraMode = v and Enum.CameraMode.LockFirstPerson or Enum.CameraMode.Classic
-		end,
-	})
+-- 	local ForceFPSToggle = AimbotTab:CreateToggle({
+-- 		Name = "Force First Person (F)",
+-- 		CurrentValue = forceFirstPerson,
+-- 		Callback = function(v)
+-- 			forceFirstPerson = v
+-- 			LocalPlayer.CameraMode = v and Enum.CameraMode.LockFirstPerson or Enum.CameraMode.Classic
+-- 		end,
+-- 	})
 
-	local aimPartDropdown = AimbotTab:CreateDropdown({
-		Name = "Aim Part",
-		Options = {"Head", "HumanoidRootPart"},
-		CurrentOption = "Head",
-		Flag = "AimPart",
-		Callback = function(opt) aimAtHead = (opt == "Head") end,
-	})
+-- 	local aimPartDropdown = AimbotTab:CreateDropdown({
+-- 		Name = "Aim Part",
+-- 		Options = {"Head", "HumanoidRootPart"},
+-- 		CurrentOption = "Head",
+-- 		Flag = "AimPart",
+-- 		Callback = function(opt) aimAtHead = (opt == "Head") end,
+-- 	})
 
-	local smoothSlider = AimbotTab:CreateSlider({
-		Name = "Smoothness",
-		Range = {0, 1},
-		Increment = 0.05,
-		CurrentValue = 0.2,
-		Flag = "Smoothness",
-		Callback = function(val) smoothness = val end,
-	})
+-- 	local smoothSlider = AimbotTab:CreateSlider({
+-- 		Name = "Smoothness",
+-- 		Range = {0, 1},
+-- 		Increment = 0.05,
+-- 		CurrentValue = 0.2,
+-- 		Flag = "Smoothness",
+-- 		Callback = function(val) smoothness = val end,
+-- 	})
 
-	local switchKeybind = AimbotTab:CreateKeybind({
-		Name = "Switch Aim Part",
-		CurrentKeybind = "F",
-		HoldToInteract = false,
-		Flag = "SwitchKey",
-		Callback = function()
-			aimAtHead = not aimAtHead
-			aimPartDropdown:Set(aimAtHead and "Head" or "HumanoidRootPart")
-		end,
-	})
+-- 	local switchKeybind = AimbotTab:CreateKeybind({
+-- 		Name = "Switch Aim Part",
+-- 		CurrentKeybind = "F",
+-- 		HoldToInteract = false,
+-- 		Flag = "SwitchKey",
+-- 		Callback = function()
+-- 			aimAtHead = not aimAtHead
+-- 			aimPartDropdown:Set(aimAtHead and "Head" or "HumanoidRootPart")
+-- 		end,
+-- 	})
 
-	local toggleKeybind = AimbotTab:CreateKeybind({
-		Name = "Toggle Aimbot",
-		CurrentKeybind = "E",
-		HoldToInteract = false,
-		Flag = "ToggleKey",
-		Callback = function()
-			aimbotEnabled = not aimbotEnabled
-			aimbotToggle:Set(aimbotEnabled)
-		end,
-	})
+-- 	local toggleKeybind = AimbotTab:CreateKeybind({
+-- 		Name = "Toggle Aimbot",
+-- 		CurrentKeybind = "E",
+-- 		HoldToInteract = false,
+-- 		Flag = "ToggleKey",
+-- 		Callback = function()
+-- 			aimbotEnabled = not aimbotEnabled
+-- 			aimbotToggle:Set(aimbotEnabled)
+-- 		end,
+-- 	})
 
-	-- Single aimbot loop w/ simple wall check
-	local function IsVisible(part)
-		if ignoreWalls then return true end
-		local origin = Camera.CFrame.Position
-		local direction = (part.Position - origin)
-		local params = RaycastParams.new()
-		params.FilterType = Enum.RaycastFilterType.Blacklist
-		params.FilterDescendantsInstances = {LocalPlayer.Character}
-		local result = workspace:Raycast(origin, direction, params)
-		return result and result.Instance and result.Instance:IsDescendantOf(part.Parent)
-	end
+-- 	-- Single aimbot loop w/ simple wall check
+-- 	local function IsVisible(part)
+-- 		if ignoreWalls then return true end
+-- 		local origin = Camera.CFrame.Position
+-- 		local direction = (part.Position - origin)
+-- 		local params = RaycastParams.new()
+-- 		params.FilterType = Enum.RaycastFilterType.Blacklist
+-- 		params.FilterDescendantsInstances = {LocalPlayer.Character}
+-- 		local result = workspace:Raycast(origin, direction, params)
+-- 		return result and result.Instance and result.Instance:IsDescendantOf(part.Parent)
+-- 	end
 
-	RunService.RenderStepped:Connect(function()
-		if circleFOV then circleFOV.Position = UserInputService:GetMouseLocation() end
-		if not aimbotEnabled then return end
+-- 	RunService.RenderStepped:Connect(function()
+-- 		if circleFOV then circleFOV.Position = UserInputService:GetMouseLocation() end
+-- 		if not aimbotEnabled then return end
 
-		local closest, closestDist = nil, circleRadius
-		local mousePos = UserInputService:GetMouseLocation()
+-- 		local closest, closestDist = nil, circleRadius
+-- 		local mousePos = UserInputService:GetMouseLocation()
 
-		for _, plr in ipairs(Players:GetPlayers()) do
-			if IsValidTarget(plr) then
-				local char = plr.Character
-				local part = aimAtHead and char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart")
-				if part then
-					local vector, onScreen = Camera:WorldToViewportPoint(part.Position)
-					if onScreen then
-						local dist = (Vector2.new(vector.X, vector.Y) - mousePos).Magnitude
-						if dist < closestDist and IsVisible(part) then
-							closest = part
-							closestDist = dist
-						end
-					end
-				end
-			end
-		end
+-- 		for _, plr in ipairs(Players:GetPlayers()) do
+-- 			if IsValidTarget(plr) then
+-- 				local char = plr.Character
+-- 				local part = aimAtHead and char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart")
+-- 				if part then
+-- 					local vector, onScreen = Camera:WorldToViewportPoint(part.Position)
+-- 					if onScreen then
+-- 						local dist = (Vector2.new(vector.X, vector.Y) - mousePos).Magnitude
+-- 						if dist < closestDist and IsVisible(part) then
+-- 							closest = part
+-- 							closestDist = dist
+-- 						end
+-- 					end
+-- 				end
+-- 			end
+-- 		end
 
-		if closest then
-			Camera.CFrame = CFrame.new(Camera.CFrame.Position, closest.Position)
-		end
-	end)
-end
+-- 		if closest then
+-- 			Camera.CFrame = CFrame.new(Camera.CFrame.Position, closest.Position)
+-- 		end
+-- 	end)
+-- end
 
 
 --idk prob (hell's garden)
