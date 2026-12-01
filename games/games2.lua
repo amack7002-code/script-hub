@@ -816,7 +816,7 @@ if game.PlaceId == 92551591080135 then
     print("[Ding Dong Ditch] Neighborhood exit found: " .. tostring(escapeNeighborhood ~= nil))
 end
 
-
+--some slop minecraft game
 if game.PlaceId == 136169205786617 then
     _G.NotGames2 = false
      local MTab = Window:CreateTab("main", "compass")
@@ -945,7 +945,7 @@ if game.PlaceId == 127112779460977 then
 
         local player = Players.LocalPlayer
 
-        -- Gen 1 syntax: CreateTab(name, icon)
+--stupid ai bro
         local GTab = window:CreateTab("Gameplay", 93364949241311)
 
         local ESPEnabled = false
@@ -1637,4 +1637,19 @@ if game.PlaceId == 74205509034203 then
             end
         end,
     })
+end
+
+--anime champions
+if game.PlaceId == 14433762945 then 
+
+ _G.NotGames2 = false
+
+    local Mtab = window:CreateTab({ name = "idk", icon = 93364949241311 })
+end
+
+--find the chomiks
+if game.PlaceId == 7031179594 then
+     _G.NotGames2 = false
+
+    local Mtab = window:CreateTab({ name = "idk", icon = 93364949241311 })
 end
