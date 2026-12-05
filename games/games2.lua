@@ -1710,6 +1710,7 @@ if game.PlaceId == 77631663237227 then
 
         end,
     })
+        local Interval = 0.5
 
     
     Mtab:CreateButton({
@@ -1726,7 +1727,8 @@ if game.PlaceId == 77631663237227 then
 
             -- Auto-check loop
             task.spawn(function()
-                while task.wait(0.5) do  -- adjust interval
+                local Interval = 0.5
+                while task.wait(Interval) do  -- adjust interval
                     Event:FireServer({
                         Wires = true,
                         Switches = true,
@@ -1735,6 +1737,21 @@ if game.PlaceId == 77631663237227 then
                 end
             end)
 
+        end,
+    })
+
+
+
+    Mtab:CreateSlider({
+        Name = "Interval",
+        Range = {0.1, 5},
+        Increment = 0.1,
+        Suffix = "s",
+        CurrentValue = 0.5,
+        Flag = "GenInterval",
+
+        Callback = function(Value)
+            Interval = Value
         end,
     })
 
