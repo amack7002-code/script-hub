@@ -1,4 +1,3 @@
-
 local Window = getgenv().RayfieldWindow
 local Rayfield = getgenv().RayfieldLib
 
@@ -946,7 +945,7 @@ if game.PlaceId == 127112779460977 then
         local player = Players.LocalPlayer
 
 --stupid ai bro
-        local GTab = window:CreateTab("Gameplay", 93364949241311)
+        local GTab = Window:CreateTab("Gameplay", 93364949241311)
 
         local ESPEnabled = false
         local AutoMineEnabled = false
@@ -1024,7 +1023,7 @@ end
 --feed a mei mei
 if game.PlaceId == 127655305190243 then
         _G.NotGames2 = false
-        local Tab = window:CreateTab("main", 93364949241311)
+        local Tab = Window:CreateTab("main", 93364949241311)
 
         local RunService = game:GetService("RunService")
 
@@ -1178,7 +1177,7 @@ end
 --stay alive
 if game.PlaceId == 73274756083320 then
     _G.NotGames2 = false
-    local Tab = window:CreateTab("main", 93364949241311)
+    local Tab = Window:CreateTab("main", 93364949241311)
     local monsters = workspace:WaitForChild("Monster")
 
     local ESPEnabled = false
@@ -1240,7 +1239,7 @@ end
 --siren head: the forest
 if game.PlaceId == 7881326119 then
     _G.NotGames2 = false
-     local Tab = window:CreateTab("main", 93364949241311)
+     local Tab = Window:CreateTab("main", 93364949241311)
     local CC = workspace:WaitForChild("Cartoon Cat")
     local SH = workspace:WaitForChild("Siren Head")
     local LH = workspace:WaitForChild("Long Horse")
@@ -1365,7 +1364,7 @@ end
 --mouse
 if game.PlaceId == 89440018933049 then
     _G.NotGames2 = false
-     local Tab = window:CreateTab("main", 93364949241311)
+     local Tab = Window:CreateTab("main", 93364949241311)
 
 local mickey = workspace:WaitForChild("MickeyVisual")
 
@@ -1434,7 +1433,7 @@ end
 --locust dead air
 if game.PlaceId == 107330821943384 then
         _G.NotGames2 = false
-     local Tab = window:CreateTab("main", 93364949241311)
+     local Tab = Window:CreateTab("main", 93364949241311)
 
      local L = workspace.MONSTER
 
@@ -1481,11 +1480,8 @@ end
 --ts game so bad its making me so bad
 if game.PlaceId == 8 then --game name need real one
             _G.NotGames2 = false
-     local Tab = window:CreateTab("main", 93364949241311)
-    while task.wait(1) do
-    local guilt = workspace.Guilt
-    end
-    local Tab = window:CreateTab("main", 93364949241311)
+     local Tab = Window:CreateTab("main", 93364949241311)
+    local guilt = workspace:WaitForChild("Guilt")
 
          local function createEsp(v)
             while task.wait() do
@@ -1531,7 +1527,7 @@ end
 --you vs hulk
 if game.PlaceId == 101527854251487 then
             _G.NotGames2 = false
-     local Tab = window:CreateTab("main", 93364949241311)
+     local Tab = Window:CreateTab("main", 93364949241311)
     local function getHulk()
         for _, v in ipairs(Players:GetPlayers()) do
             if v.Team and v.Team.Name == "Hulk" then
@@ -1577,7 +1573,7 @@ end
 -- survive an anomaly
 if game.PlaceId == 112154382241395 then
                 _G.NotGames2 = false
-     local Tab = window:CreateTab("main", 93364949241311)
+     local Tab = Window:CreateTab("main", 93364949241311)
 
     Tab:CreateButton({
     Name = "Teleport to Platform",
@@ -1604,15 +1600,17 @@ end
 
 --roblox event idk
 if game.PlaceId == 74205509034203 then
+    local character = Players.LocalPlayer.Character or Players.LocalPlayer.CharacterAdded:Wait()
     local hrp = character:WaitForChild("HumanoidRootPart")
+    local tweenService = game:GetService("TweenService")
 
     _G.NotGames2 = false
 
-    local Mtab = window:CreateTab({ name = "idk", icon = 93364949241311 })
+    local Mtab = Window:CreateTab("idk", 93364949241311)
 
     Mtab:CreateButton({
-        name = "Do 2006",
-        callback = function()
+        Name = "Do 2006",
+        Callback = function()
             local TWEEN_SPEED = 50 
 
             local parts = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10"}
@@ -1644,10 +1642,10 @@ end
 if game.PlaceId == 77631663237227 then
     _G.NotGames2 = false
 
-    local Mtab = window:CreateTab({ name = "idk", icon = 93364949241311 })
+    local Mtab = Window:CreateTab("idk", 93364949241311)
     Mtab:CreateButton({
-        name = "killer esp",
-        callback = function()
+        Name = "killer esp",
+        Callback = function()
             local killerFolder = workspace:WaitForChild("PLAYERS"):WaitForChild("KILLER")
 
             local function addESP(v)
@@ -1672,8 +1670,8 @@ if game.PlaceId == 77631663237227 then
 
 
         Mtab:CreateButton({
-        name = "player esp",
-        callback = function()
+        Name = "player esp",
+        Callback = function()
             local aliveFolder = workspace:WaitForChild("PLAYERS"):WaitForChild("ALIVE")
 
             local function addESP(v)
@@ -1699,8 +1697,8 @@ if game.PlaceId == 77631663237227 then
     })
 
     Mtab:CreateButton({
-        name = "get rid of anti cheat bruv",
-        callback = function()
+        Name = "get rid of anti cheat bruv",
+        Callback = function()
             game:GetService("Players").LocalPlayer.PlayerScripts.Security.AntiCheatClient.Enabled = false
             game:GetService("Players").LocalPlayer.PlayerScripts.Security.AntiCheatClient:Destroy()
             game:GetService("ReplicatedStorage").AntiCheatReport:Destroy()
@@ -1712,8 +1710,8 @@ if game.PlaceId == 77631663237227 then
 
     
     Mtab:CreateButton({
-        name = "auto gen solve",
-        callback = function()
+        Name = "auto gen solve",
+        Callback = function()
            local Players = game:GetService("Players")
             local LP = Players.LocalPlayer
 
