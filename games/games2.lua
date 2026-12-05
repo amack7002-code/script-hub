@@ -816,7 +816,7 @@ if game.PlaceId == 92551591080135 then
     print("[Ding Dong Ditch] Neighborhood exit found: " .. tostring(escapeNeighborhood ~= nil))
 end
 
-
+--some slop minecraft game
 if game.PlaceId == 136169205786617 then
     _G.NotGames2 = false
      local MTab = Window:CreateTab("main", "compass")
@@ -945,7 +945,7 @@ if game.PlaceId == 127112779460977 then
 
         local player = Players.LocalPlayer
 
-        -- Gen 1 syntax: CreateTab(name, icon)
+--stupid ai bro
         local GTab = window:CreateTab("Gameplay", 93364949241311)
 
         local ESPEnabled = false
