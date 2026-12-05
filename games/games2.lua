@@ -1825,3 +1825,26 @@ if game.PlaceId == 119608356053816 then
         end
     })
 end
+
+
+--another bite by night clone
+if game.PlaceId == 127294452051931 then
+_G.NotGames2 = false
+
+    local Mtab = Window:CreateTab("main", 93364949241311)
+
+    Mtab:CreateToggle({
+        Name = "enable jump",
+        CurrentValue = false,
+        Flag = "ActiveESP",
+        game.Players.LocalPlayer.Character.Humanoid.JumpPower = 50,
+        Callback = function(Value)
+            if Value then
+                game.Players.LocalPlayer.Character.Humanoid.JumpPower = 100
+            else
+                game.Players.LocalPlayer.Character.Humanoid.JumpPower = 50
+            end
+        end
+    })
+
+end
