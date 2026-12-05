@@ -1699,11 +1699,14 @@ if game.PlaceId == 77631663237227 then
     Mtab:CreateButton({
         Name = "get rid of anti cheat bruv",
         Callback = function()
-            game:GetService("Players").LocalPlayer.PlayerScripts.Security.AntiCheatClient.Enabled = false
-            game:GetService("Players").LocalPlayer.PlayerScripts.Security.AntiCheatClient:Destroy()
-            game:GetService("ReplicatedStorage").AntiCheatReport:Destroy()
-            game:GetService("ReplicatedStorage").CmdrClient.Commands.anticheatlist:Destory()
-            game:GetService("StarterPlayer").StarterPlayerScripts.Security.AntiCheatClient:Destory()
+            while task.wait() do
+                game:GetService("Players").LocalPlayer.PlayerScripts.Security.AntiCheatClient.Enabled = false
+                task.wait()
+                game:GetService("Players").LocalPlayer.PlayerScripts.Security.AntiCheatClient:Destroy()
+                game:GetService("ReplicatedStorage").AntiCheatReport:Destroy()
+                game:GetService("ReplicatedStorage").CmdrClient.Commands.anticheatlist:Destory()
+                game:GetService("StarterPlayer").StarterPlayerScripts.Security.AntiCheatClient:Destory()
+            end
 
         end,
     })
