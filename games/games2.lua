@@ -1714,7 +1714,7 @@ if game.PlaceId == 77631663237227 then
 
     
     Mtab:CreateButton({
-        Name = "auto gen solve",
+        Name = "auto gen solve (can get kicked)",
         Callback = function()
            local Players = game:GetService("Players")
             local LP = Players.LocalPlayer
@@ -1727,7 +1727,6 @@ if game.PlaceId == 77631663237227 then
 
             -- Auto-check loop
             task.spawn(function()
-                local Interval = 0.5
                 while task.wait(Interval) do  -- adjust interval
                     Event:FireServer({
                         Wires = true,
@@ -1755,4 +1754,74 @@ if game.PlaceId == 77631663237227 then
         end,
     })
 
+end
+
+--horrer natural disater
+if game.PlaceId == 119608356053816 then
+    _G.NotGames2 = false
+
+    local Mtab = Window:CreateTab("main", 93364949241311)
+
+    local ESPEnabled = false
+    local Highlights = {}
+    local Connections = {}
+
+    local function isActive(v)
+        return string.find(string.lower(v.Name), "active") ~= nil
+    end
+
+    local function addESP(v)
+        if not isActive(v) or Highlights[v] then
+            return
+        end
+
+        local highlight = Instance.new("Highlight")
+        highlight.Name = "ActiveESP"
+        highlight.Adornee = v
+        highlight.FillColor = Color3.fromRGB(255, 0, 0)
+        highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+        highlight.FillTransparency = 0.5
+        highlight.OutlineTransparency = 0
+        highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+        highlight.Parent = game:GetService("CoreGui")
+
+        Highlights[v] = highlight
+    end
+
+    local function clearESP()
+        for v, highlight in pairs(Highlights) do
+            highlight:Destroy()
+        end
+
+        table.clear(Highlights)
+    end
+
+    Mtab:CreateToggle({
+        Name = "Active ESP",
+        CurrentValue = false,
+        Flag = "ActiveESP",
+
+        Callback = function(Value)
+            ESPEnabled = Value
+
+            if Value then
+                for _, v in ipairs(workspace:GetDescendants()) do
+                    addESP(v)
+                end
+
+                Connections.Added = workspace.DescendantAdded:Connect(function(v)
+                    if ESPEnabled then
+                        addESP(v)
+                    end
+                end)
+            else
+                if Connections.Added then
+                    Connections.Added:Disconnect()
+                    Connections.Added = nil
+                end
+
+                clearESP()
+            end
+        end
+    })
 end
