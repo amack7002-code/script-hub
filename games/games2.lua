@@ -1638,3 +1638,103 @@ if game.PlaceId == 74205509034203 then
         end,
     })
 end
+
+--bro bite by night copied game 
+--bite by daylight
+if game.PlaceId == 77631663237227 then
+    _G.NotGames2 = false
+
+    local Mtab = window:CreateTab({ name = "idk", icon = 93364949241311 })
+    Mtab:CreateButton({
+        name = "killer esp",
+        callback = function()
+            local killerFolder = workspace:WaitForChild("PLAYERS"):WaitForChild("KILLER")
+
+            local function addESP(v)
+                if v:IsA("Model") and not v:FindFirstChild("esp") then
+                    local esp = Instance.new("Highlight")
+                    esp.Name = "esp"
+                    esp.FillColor = Color3.fromRGB(255, 0, 0)
+                    esp.OutlineColor = Color3.fromRGB(255, 255, 255)
+                    esp.Parent = v
+                end
+            end
+
+            -- Apply to existing children
+            for _, v in ipairs(killerFolder:GetChildren()) do
+                addESP(v)
+            end
+
+            -- Apply to future children
+            killerFolder.ChildAdded:Connect(addESP)
+        end,
+    })
+
+
+        Mtab:CreateButton({
+        name = "player esp",
+        callback = function()
+            local aliveFolder = workspace:WaitForChild("PLAYERS"):WaitForChild("ALIVE")
+
+            local function addESP(v)
+                if v:IsA("Model") and not v:FindFirstChild("esp") then
+                    local esp = Instance.new("Highlight")
+                    esp.Name = "esp"
+                    esp.FillColor = Color3.fromRGB(0, 255, 0)   -- green so it's distinct from killer
+                    esp.OutlineColor = Color3.fromRGB(255, 255, 255)
+                    esp.FillTransparency = 0.5
+                    esp.OutlineTransparency = 0
+                    esp.Parent = v
+                end
+            end
+
+            -- Apply to characters already alive
+            for _, v in ipairs(aliveFolder:GetChildren()) do
+                addESP(v)
+            end
+
+            -- Apply to characters that become alive later
+            aliveFolder.ChildAdded:Connect(addESP)
+        end,
+    })
+
+    Mtab:CreateButton({
+        name = "get rid of anti cheat bruv",
+        callback = function()
+            game:GetService("Players").LocalPlayer.PlayerScripts.Security.AntiCheatClient.Enabled = false
+            game:GetService("Players").LocalPlayer.PlayerScripts.Security.AntiCheatClient:Destroy()
+            game:GetService("ReplicatedStorage").AntiCheatReport:Destroy()
+            game:GetService("ReplicatedStorage").CmdrClient.Commands.anticheatlist:Destory()
+            game:GetService("StarterPlayer").StarterPlayerScripts.Security.AntiCheatClient:Destory()
+
+        end,
+    })
+
+    
+    Mtab:CreateButton({
+        name = "auto gen solve",
+        callback = function()
+           local Players = game:GetService("Players")
+            local LP = Players.LocalPlayer
+
+            -- Wait for the remote to exist
+            local Event = LP:WaitForChild("PlayerGui")
+                :WaitForChild("Gen")
+                :WaitForChild("GeneratorMain")
+                :WaitForChild("Event")
+
+            -- Auto-check loop
+            task.spawn(function()
+                while task.wait(0.5) do  -- adjust interval
+                    Event:FireServer({
+                        Wires = true,
+                        Switches = true,
+                        Lever = true
+                    })
+                end
+            end)
+
+        end,
+    })
+
+end
