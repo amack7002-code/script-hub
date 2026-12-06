@@ -1847,4 +1847,225 @@ _G.NotGames2 = false
         end
     })
 
+
+    Mtab:CreateButton({
+        Name = "killer esp",
+        Callback = function()
+            local killerFolder = workspace:WaitForChild("PLAYERS"):WaitForChild("KILLER")
+
+            local function addESP(v)
+                if v:IsA("Model") and not v:FindFirstChild("esp") then
+                    local esp = Instance.new("Highlight")
+                    esp.Name = "esp"
+                    esp.FillColor = Color3.fromRGB(255, 0, 0)
+                    esp.OutlineColor = Color3.fromRGB(255, 255, 255)
+                    esp.Parent = v
+                end
+            end
+
+            -- Apply to existing children
+            for _, v in ipairs(killerFolder:GetChildren()) do
+                addESP(v)
+            end
+
+            -- Apply to future children
+            killerFolder.ChildAdded:Connect(addESP)
+        end,
+    })
+
+
+        Mtab:CreateButton({
+        Name = "player esp",
+        Callback = function()
+            local aliveFolder = workspace:WaitForChild("PLAYERS"):WaitForChild("ALIVE")
+
+            local function addESP(v)
+                if v:IsA("Model") and not v:FindFirstChild("esp") then
+                    local esp = Instance.new("Highlight")
+                    esp.Name = "esp"
+                    esp.FillColor = Color3.fromRGB(0, 255, 0)   -- green so it's distinct from killer
+                    esp.OutlineColor = Color3.fromRGB(255, 255, 255)
+                    esp.FillTransparency = 0.5
+                    esp.OutlineTransparency = 0
+                    esp.Parent = v
+                end
+            end
+
+            -- Apply to characters already alive
+            for _, v in ipairs(aliveFolder:GetChildren()) do
+                addESP(v)
+            end
+
+            -- Apply to characters that become alive later
+            aliveFolder.ChildAdded:Connect(addESP)
+        end,
+    })
+end
+
+--the cone
+if game.PlaceId == 77119678103764 then
+    _G.NotGames2 = false
+
+    local Mtab = Window:CreateTab("main", 93364949241311)
+
+    local cone = workspace:WaitForChild("Cone")
+    local keysFolder = workspace:WaitForChild("SegmentMaze"):WaitForChild("Keys")
+
+    local ConeESP = false
+    local KeyESP = false
+
+    local ESPObjects = {}
+
+    local function createEsp(v)
+        if not v or ESPObjects[v] then
+            return
+        end
+
+        local esp = Instance.new("Highlight")
+        esp.Name = "esp"
+        esp.FillColor = Color3.fromRGB(255, 0, 0)
+        esp.OutlineColor = Color3.fromRGB(255, 255, 255)
+        esp.Adornee = v
+        esp.Parent = v
+
+        ESPObjects[v] = esp
+    end
+
+    local function removeEsp(v)
+        if ESPObjects[v] then
+            ESPObjects[v]:Destroy()
+            ESPObjects[v] = nil
+        end
+    end
+
+    local function updateCone()
+        if ConeESP then
+            createEsp(cone)
+        else
+            removeEsp(cone)
+        end
+    end
+
+    local function updateKeys()
+        if KeyESP then
+            for _, v in ipairs(keysFolder:GetChildren()) do
+                createEsp(v)
+            end
+        else
+            for _, v in ipairs(keysFolder:GetChildren()) do
+                removeEsp(v)
+            end
+        end
+    end
+
+    Mtab:CreateToggle({
+        Name = "Cone ESP",
+        CurrentValue = false,
+        Flag = "ConeESP",
+        Callback = function(Value)
+            ConeESP = Value
+            updateCone()
+        end
+    })
+
+    Mtab:CreateToggle({
+        Name = "Key ESP",
+        CurrentValue = false,
+        Flag = "KeyESP",
+        Callback = function(Value)
+            KeyESP = Value
+            updateKeys()
+        end
+    })
+
+    keysFolder.ChildAdded:Connect(function(v)
+        if KeyESP then
+            createEsp(v)
+        end
+    end)
+end
+
+--intruder thing ig unfamillar
+if game.PlaceId == 120386631415349 then
+        _G.NotGames2 = false
+
+    local Mtab = Window:CreateTab("main", 93364949241311)
+
+    local intruder = workspace.IntruderSystem.Intruder
+
+    Mtab:CreateToggle({
+        Name = "intruder ESP",
+        CurrentValue = false,
+        Flag = "IntruderESP",
+        Callback = function(Value)
+            if Value then
+                local esp = Instance.new("Highlight")
+                esp.Name = "esp"
+                esp.FillColor = Color3.fromRGB(255, 0, 0)
+                esp.OutlineColor = Color3.fromRGB(255, 255, 255)
+                esp.Adornee = intruder
+                esp.Parent = intruder
+            else
+                local esp = intruder:FindFirstChild("esp")
+                if esp then
+                    esp:Destroy()
+                end
+            end
+        end
+    })
+
+    local ESPEnabled = false
+local ESPObjects = {}
+
+local function updateESP()
+    local folder = workspace:WaitForChild("GenesStorage")
+
+    for _, v in ipairs(folder:GetChildren()) do
+        local completed = v:GetAttribute("Completed")
+
+        if ESPEnabled and not completed then
+            if not v:FindFirstChild("esp") then
+                local esp = Instance.new("Highlight")
+                esp.Name = "esp"
+                esp.FillColor = Color3.fromRGB(255, 0, 0)
+                esp.OutlineColor = Color3.fromRGB(255, 255, 255)
+                esp.Parent = v
+
+                ESPObjects[v] = esp
+            end
+        else
+            if ESPObjects[v] then
+                ESPObjects[v]:Destroy()
+                ESPObjects[v] = nil
+            end
+        end
+    end
+end
+
+Mtab:CreateToggle({
+    Name = "Genes ESP",
+    CurrentValue = false,
+    Flag = "GenesESP",
+
+    Callback = function(Value)
+        ESPEnabled = Value
+        updateESP()
+    end
+})
+
+workspace.GenesStorage.ChildAdded:Connect(function()
+    if ESPEnabled then
+        updateESP()
+    end
+end)
+
+-- Update when the Completed attribute changes
+for _, v in ipairs(workspace.GenesStorage:GetChildren()) do
+    v:GetAttributeChangedSignal("IsRepaired"):Connect(function()
+        if ESPEnabled then
+            updateESP()
+        end
+    end)
+end
+
 end
