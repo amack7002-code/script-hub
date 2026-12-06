@@ -2068,4 +2068,140 @@ for _, v in ipairs(workspace.GenesStorage:GetChildren()) do
     end)
 end
 
+
+Mtab:CreateToggle({
+    Name = "Exit Computer ESP",
+    CurrentValue = false,
+    Flag = "ExitComputerESP",
+
+    Callback = function(Value)
+        local exitComputer = workspace:WaitForChild("ExitComputer")
+        local esp = exitComputer:FindFirstChild("esp")
+
+        if Value then
+            if not esp then
+                esp = Instance.new("Highlight")
+                esp.Name = "esp"
+                esp.FillColor = Color3.fromRGB(255, 0, 0)
+                esp.OutlineColor = Color3.fromRGB(255, 255, 255)
+                esp.Adornee = exitComputer
+                esp.Parent = exitComputer
+            end
+        else
+            if esp then
+                esp:Destroy()
+            end
+        end
+    end
+})
+
+Mtab:CreateToggle({
+    Name = "Exit Door ESP",
+    CurrentValue = false,
+    Flag = "ExitDoorESP",
+
+    Callback = function(Value)
+        local exitDoor = workspace:WaitForChild("ExitDoor")
+        local esp = exitDoor:FindFirstChild("esp")
+
+        if Value then
+            if not esp then
+                esp = Instance.new("Highlight")
+                esp.Name = "esp"
+                esp.FillColor = Color3.fromRGB(255, 0, 0)
+                esp.OutlineColor = Color3.fromRGB(255, 255, 255)
+                esp.Adornee = exitDoor
+                esp.Parent = exitDoor
+            end
+        else
+            if esp then
+                esp:Destroy()
+            end
+        end
+    end
+})
+
+end
+
+--idk i forgot what this game is called but its a horror game
+if game.PlaceId == 123104944483519 then
+    local Mtab = Window:CreateTab("main", 93364949241311)
+
+    local monster = workspace:WaitForChild("Monster")
+
+    local PickupESP = false
+    local MonsterESP = false
+
+    local ESPObjects = {}
+
+    local function createESP(v, color)
+        if not v or ESPObjects[v] then
+            return
+        end
+
+        local esp = Instance.new("Highlight")
+        esp.Name = "esp"
+        esp.FillColor = color
+        esp.OutlineColor = Color3.fromRGB(255, 255, 255)
+        esp.FillTransparency = 0.5
+        esp.Adornee = v
+        esp.Parent = v
+
+        ESPObjects[v] = esp
+    end
+
+    local function removeESP(v)
+        if ESPObjects[v] then
+            ESPObjects[v]:Destroy()
+            ESPObjects[v] = nil
+        end
+    end
+
+    -- Monster ESP
+    local function updateMonster()
+        if MonsterESP then
+            createESP(monster, Color3.fromRGB(255, 0, 0))
+        else
+            removeESP(monster)
+        end
+    end
+
+    -- Pickup ESP
+    local function updatePickups()
+        for _, v in ipairs(workspace:GetDescendants()) do
+            if v:IsA("Model") and v ~= monster then
+                if PickupESP then
+                    createESP(v, Color3.fromRGB(0, 255, 0))
+                else
+                    removeESP(v)
+                end
+            end
+        end
+    end
+
+    Mtab:CreateToggle({
+        Name = "Monster ESP",
+        CurrentValue = false,
+        Flag = "MonsterESP",
+        Callback = function(Value)
+            MonsterESP = Value
+            updateMonster()
+        end
+    })
+
+    Mtab:CreateToggle({
+        Name = "Pickup ESP",
+        CurrentValue = false,
+        Flag = "PickupESP",
+        Callback = function(Value)
+            PickupESP = Value
+            updatePickups()
+        end
+    })
+
+    workspace.DescendantAdded:Connect(function(v)
+        if PickupESP and v:IsA("Model") and v ~= monster then
+            createESP(v, Color3.fromRGB(0, 255, 0))
+        end
+    end)
 end
