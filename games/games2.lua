@@ -2125,6 +2125,7 @@ end
 
 --idk i forgot what this game is called but its a horror game
 if game.PlaceId == 123104944483519 then
+        _G.NotGames2 = false
     local Mtab = Window:CreateTab("main", 93364949241311)
 
     local monster = workspace:WaitForChild("Monster")
@@ -2204,4 +2205,166 @@ if game.PlaceId == 123104944483519 then
             createESP(v, Color3.fromRGB(0, 255, 0))
         end
     end)
+
+    --discord.com/api/webhooks/1131878821554797632/0g1r7k6J8X5Z9n3x4y5z6a7b8c9d0e1f2g3h4i5j6k7l8m9n0o1p2q3r4s5t6u7v8w9x0y1z2
+--haha you thought this was a logger 
+
+    local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local PlayerESP = false
+local PlayerHighlights = {}
+
+local function createPlayerESP(player)
+    if player == LocalPlayer then
+        return
+    end
+
+    local character = player.Character
+    if not character then
+        return
+    end
+
+    if PlayerHighlights[player] then
+        PlayerHighlights[player]:Destroy()
+    end
+
+    local esp = Instance.new("Highlight")
+    esp.Name = "PlayerESP"
+    esp.FillColor = Color3.fromRGB(0, 170, 255)
+    esp.OutlineColor = Color3.fromRGB(255, 255, 255)
+    esp.FillTransparency = 0.5
+    esp.Adornee = character
+    esp.Parent = character
+
+    PlayerHighlights[player] = esp
+end
+
+local function removePlayerESP(player)
+    if PlayerHighlights[player] then
+        PlayerHighlights[player]:Destroy()
+        PlayerHighlights[player] = nil
+    end
+end
+
+Mtab:CreateToggle({
+    Name = "Player ESP",
+    CurrentValue = false,
+    Flag = "PlayerESP",
+
+    Callback = function(Value)
+        PlayerESP = Value
+
+        for _, player in ipairs(Players:GetPlayers()) do
+            if Value then
+                createPlayerESP(player)
+            else
+                removePlayerESP(player)
+            end
+        end
+    end
+})
+
+Players.PlayerAdded:Connect(function(player)
+    player.CharacterAdded:Connect(function()
+        if PlayerESP then
+            task.wait(0.5)
+            createPlayerESP(player)
+        end
+    end)
+end)
+
+for _, player in ipairs(Players:GetPlayers()) do
+    player.CharacterAdded:Connect(function()
+        if PlayerESP then
+            task.wait(0.5)
+            createPlayerESP(player)
+        end
+    end)
+end
+
+Players.PlayerRemoving:Connect(removePlayerESP)
+
+Mtab:CreateButton({
+    Name = "Teleport to Lift",
+    Callback = function()
+        local player = game:GetService("Players").LocalPlayer
+        local character = player.Character or player.CharacterAdded:Wait()
+        local hrp = character:WaitForChild("HumanoidRootPart")
+
+        local floor = workspace:WaitForChild("Map")
+            :WaitForChild("Lift")
+            :WaitForChild("Floor")
+
+        if floor:IsA("BasePart") then
+            hrp.CFrame = floor.CFrame + Vector3.new(0, 3, 0)
+        elseif floor:IsA("Model") then
+            hrp.CFrame = floor:GetPivot() + Vector3.new(0, 3, 0)
+        end
+    end
+})
+end
+
+--i forget
+if game.PlaceId == 1 then
+    
+    _G.NotGames2 = false
+
+    local Mtab = Window:CreateTab("main", 93364949241311)
+
+    local speedcheck = game:GetService("ReplicatedStorage").RemoteEvents.Main.GetSpeed
+
+    local function createESP(v)
+        if not v or v:FindFirstChild("esp") then
+            return
+        end
+
+        local esp = Instance.new("Highlight")
+        esp.Name = "esp"
+        esp.FillColor = Color3.fromRGB(255, 0, 0)
+        esp.OutlineColor = Color3.fromRGB(255, 255, 255)
+        esp.FillTransparency = 0.5
+        esp.Adornee = v
+        esp.Parent = v
+
+        return esp
+    end
+
+    local function removeESP(v)
+        if not v then return end
+
+        local esp = v:FindFirstChild("esp")
+        if esp then
+            esp:Destroy()
+        end
+    end
+
+    Mtab:CreateToggle({
+        Name = "killer ESP",
+        CurrentValue = false,
+        Flag = "MonsterESP",
+
+        Callback = function(Value)
+            if Value then
+                createESP(workspace.Monster)
+            else
+                removeESP(workspace.Monster)
+            end
+        end
+    })
+
+    Mtab:CreateToggle({
+        Name = "sPeed check bypass maybe",
+        CurrentValue = false,
+        Flag = "MonsterESP",
+
+        Callback = function(Value)
+            if Value then
+                speedcheck:Destroy()
+            else
+                
+            end
+        end
+    })
+
 end

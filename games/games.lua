@@ -15346,6 +15346,24 @@ MainTab:CreateToggle({
 		end
 	end
 })
+
+    local top = game.Players.LocalPlayer.Character.DefaultAccessories.Starter.Top
+    local bottom = game.Players.LocalPlayer.Character.DefaultAccessories.Starter.Bottom
+
+    Mtab:CreateToggle({
+        Name = "sexify",
+        CurrentValue = false,
+        Flag = "MonsterESP",
+
+        Callback = function(Value)
+            if Value then
+                top:Destroy()
+				bottom:Destroy()
+            else
+                
+            end
+        end
+    })
 end
 
 --valley Prison
