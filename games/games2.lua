@@ -2368,3 +2368,547 @@ if game.PlaceId == 1 then
     })
 
 end
+
+--arsenal
+if game.PlaceId == 286090429 then
+
+    _G.NotGames2 = false
+
+    local Mtab = Window:CreateTab("main", 93364949241311)
+
+
+    Mtab:CreateToggle({
+        Name = "no recoil",
+        CurrentValue = false,
+        Flag = "MonsterESP",
+
+        Callback = function(Value)
+            if Value then
+                local weapon = game:GetService("ReplicatedStorage").Weapons
+                local melea = game:GetService("ReplicatedStorage").Melees
+
+                for i,v in pairs(workspace:GetDescendants()) do
+                    if v:IsA("NumberValue") and v.Name == "RecoilControl" then
+                        v.Value = 0
+                    end
+                end
+            end
+        end
+    })
+
+end
+
+--my cookie factory
+if game.PlaceId == 118004288206075 then
+    local Tab = Window:CreateTab("Main", 4483362458)
+
+        _G.NotGames2 = false
+    --its only gonna work for area 1 fix it yourself
+
+    local Players = game:GetService("Players")
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+    local player = Players.LocalPlayer
+
+    -- Character / HRP handling
+    local character = player.Character or player.CharacterAdded:Wait()
+    local hrp = character:WaitForChild("HumanoidRootPart")
+
+    player.CharacterAdded:Connect(function(char)
+        character = char
+        hrp = char:WaitForChild("HumanoidRootPart")
+    end)
+
+    -- Wait for base
+    local bases = workspace:WaitForChild("Bases")
+    local base
+    while not base do
+        for _, v in bases:GetDescendants() do
+            if v.Name == "Factory" and v.Parent.Name == player.Name then
+                base = v
+                break
+            end
+        end
+        if not base then
+            task.wait(0.5)
+        end
+    end
+
+    local areas = base:WaitForChild("Areas")
+    local area1 = areas:WaitForChild("1")
+    local buttons = area1:WaitForChild("PurchaseButtons")
+    local placed = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Placed")
+
+    local function notify(title, enabled)
+        Rayfield:Notify({
+            Title = title,
+            Content = enabled and "Enabled" or "Disabled",
+            Duration = 3
+        })
+    end
+
+    -- Runs step() repeatedly while the toggle is on
+    local function createLoopToggle(name, flag, interval, step)
+        local enabled = false
+        local currentRun = 0
+
+        Tab:CreateToggle({
+            Name = name,
+            CurrentValue = false,
+            Flag = flag,
+            Callback = function(value)
+                enabled = value
+                currentRun += 1
+                local run = currentRun
+
+                if value then
+                    task.spawn(function()
+                        local function isActive()
+                            return enabled and run == currentRun
+                        end
+
+                        while isActive() do
+                            step(isActive)
+                            task.wait(interval)
+                        end
+                    end)
+                end
+
+                notify(name, value)
+            end,
+        })
+    end
+
+    -------------------------------------------------
+    -- Auto Buy Buttons
+    -------------------------------------------------
+    local function touchButton(part)
+        local root = hrp
+        if not (root and root.Parent and part.Parent) then return end
+
+        firetouchinterest(root, part, 0)
+        task.wait()
+        firetouchinterest(root, part, 1)
+    end
+
+    createLoopToggle("Auto Buy Buttons", "AutoBuyButtons", 0.5, function(isActive)
+        for _, obj in buttons:GetDescendants() do
+            if not isActive() then break end
+
+            local part = obj.Parent
+            if obj:IsA("TouchTransmitter") and part and part:IsA("BasePart") then
+                touchButton(part)
+            end
+        end
+    end)
+
+    -------------------------------------------------
+    -- Conveyor Prompts
+    -------------------------------------------------
+    local function firePrompt(objectName)
+        local conveyor = area1:FindFirstChild("Conveyor")
+        local object = conveyor and conveyor:FindFirstChild(objectName)
+        local prompt = object and object:FindFirstChildWhichIsA("ProximityPrompt", true)
+        if not (prompt and prompt.Enabled) then return end
+
+        prompt.HoldDuration = 0
+        prompt.MaxActivationDistance = 100
+        prompt.RequiresLineOfSight = false
+        fireproximityprompt(prompt)
+    end
+
+    createLoopToggle("Auto Take Dough", "AutoTakeDough", 0.1, function()
+        firePrompt("TakeDough")
+    end)
+
+    createLoopToggle("Auto Take Finished", "AutoTakeFinished", 0.1, function()
+        firePrompt("Finished")
+    end)
+
+    -------------------------------------------------
+    -- Auto Place
+    -------------------------------------------------
+    local function getTopPosition(part)
+        local cf, size = part.CFrame, part.Size
+        local halfHeight = (
+            math.abs(cf.RightVector.Y) * size.X
+            + math.abs(cf.UpVector.Y) * size.Y
+            + math.abs(cf.LookVector.Y) * size.Z
+        ) / 2
+
+        return part.Position + Vector3.new(0, halfHeight, 0)
+    end
+
+    createLoopToggle("Auto Place", "AutoPlace", 0.5, function(isActive)
+        local char = player.Character
+        local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+        local backpack = player:FindFirstChildOfClass("Backpack")
+        if not (humanoid and humanoid.Health > 0 and backpack) then return end
+
+        local tableFolder = base:FindFirstChild("Table")
+        local model = tableFolder and tableFolder:FindFirstChild("TableModel")
+        local top = model and model:FindFirstChild("Top")
+        if not (top and top:IsA("BasePart")) then return end
+
+        local tool = char:FindFirstChildOfClass("Tool")
+        if not tool then
+            tool = backpack:FindFirstChildOfClass("Tool")
+            if not tool then return end
+
+            humanoid:EquipTool(tool)
+            task.wait(0.2) -- let the server register the equip
+        end
+
+        if not isActive() or tool.Parent ~= char then return end
+
+        placed:FireServer(top, getTopPosition(top), { false })
+    end)
+end
+
+--dont trust your friends
+if game.PlaceId == 73150908557710 then
+        _G.NotGames2 = false
+    local Tab = Window:CreateTab("Visuals", 4483362458)
+    local player = game:GetService("Players").LocalPlayer
+
+    local enabled = false
+    local currentRun = 0
+    local cache = {} -- [target] = { highlight, billboard, label }
+
+    local function getTargets()
+        local targets = {}
+        for _, obj in workspace:GetChildren() do
+            if obj.Name ~= "Monster" then continue end
+
+            for _, target in (obj:IsA("Folder") and obj:GetChildren() or { obj }) do
+                if target:IsA("Model") or target:IsA("BasePart") then
+                    targets[target] = true
+                end
+            end
+        end
+        return targets
+    end
+
+    local function remove(target)
+        local esp = cache[target]
+        if not esp then return end
+
+        esp.highlight:Destroy()
+        esp.billboard:Destroy()
+        cache[target] = nil
+    end
+
+    local function create(target)
+        local highlight = Instance.new("Highlight")
+        highlight.FillColor = Color3.fromRGB(255, 0, 0)
+        highlight.FillTransparency = 0.6
+        highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+        highlight.Adornee = target
+        highlight.Parent = target
+
+        local billboard = Instance.new("BillboardGui")
+        billboard.Size = UDim2.fromOffset(200, 30)
+        billboard.StudsOffsetWorldSpace = Vector3.new(0, 4, 0)
+        billboard.AlwaysOnTop = true
+        billboard.Parent = target
+
+        local label = Instance.new("TextLabel")
+        label.Size = UDim2.fromScale(1, 1)
+        label.BackgroundTransparency = 1
+        label.TextColor3 = Color3.fromRGB(255, 80, 80)
+        label.TextStrokeTransparency = 0
+        label.TextSize = 14
+        label.Font = Enum.Font.GothamBold
+        label.Parent = billboard
+
+        cache[target] = { highlight = highlight, billboard = billboard, label = label }
+    end
+
+    local function update()
+        local targets = getTargets()
+
+        for target in cache do
+            if not targets[target] then remove(target) end
+        end
+
+        local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+
+        for target in targets do
+            local esp = cache[target]
+            if esp and not (esp.highlight.Parent and esp.billboard.Parent) then
+                remove(target)
+                esp = nil
+            end
+            if not esp then
+                create(target)
+                esp = cache[target]
+            end
+
+            local part = target:IsA("BasePart") and target
+                or target.PrimaryPart
+                or target:FindFirstChildWhichIsA("BasePart", true)
+            esp.billboard.Adornee = part
+
+            local distance = root and part and math.floor((part.Position - root.Position).Magnitude)
+            esp.label.Text = distance and `{target.Name} [{distance}]` or target.Name
+        end
+    end
+
+    Tab:CreateToggle({
+        Name = "Monster ESP",
+        CurrentValue = false,
+        Flag = "MonsterESP",
+        Callback = function(value)
+            enabled = value
+            currentRun += 1
+            local run = currentRun
+
+            if value then
+                task.spawn(function()
+                    while enabled and run == currentRun do
+                        update()
+                        task.wait(0.1)
+                    end
+                end)
+            else
+                for target in cache do
+                    remove(target)
+                end
+            end
+        end,
+    })
+end
+
+--goofan
+if game.PlaceId == 124370608654419 then
+	local Tab = Window:CreateTab("Visuals", 4483362458)
+	local player = game:GetService("Players").LocalPlayer
+	local goofy = workspace:WaitForChild("Monster"):WaitForChild("Gofan")
+
+	-- Create the Highlight instance inside the target model/part
+	local highlight = Instance.new("Highlight")
+	highlight.Name = "GofanHighlight"
+	highlight.FillColor = Color3.fromRGB(255, 0, 0) -- Red fill
+	highlight.OutlineColor = Color3.fromRGB(255, 255, 255) -- White outline
+	highlight.FillTransparency = 0.5
+	highlight.OutlineTransparency = 0
+	highlight.Enabled = false -- Starts turned off
+	highlight.Parent = goofy
+
+	-- Create the Toggle in your Visuals tab
+	local Toggle = Tab:CreateToggle({
+		Name = "Highlight Gofan",
+		CurrentValue = false,
+		Flag = "GofanHighlightToggle",
+		Callback = function(Value)
+			highlight.Enabled = Value
+		end,
+	})
+end
+
+--pooh
+if game.PlaceId == 127973213408735 then
+    local Tab = Window:CreateTab("Visuals", 4483362458)
+
+    local poo = workspace:WaitForChild("PoohMonster")
+    local search = workspace:WaitForChild("Search Items")
+    local honey = workspace:WaitForChild("HoneyBottles")
+
+    local catwalkgoneyay = workspace["Invisible barrier cat walk"]
+    catwalkgoneyay:Destroy()
+
+    -- Pooh Highlight
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "PoohHighlight"
+    highlight.FillColor = Color3.fromRGB(255, 0, 0)
+    highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+    highlight.FillTransparency = 0.5
+    highlight.Enabled = false
+    highlight.Adornee = poo
+    highlight.Parent = poo
+
+    Tab:CreateToggle({
+        Name = "Highlight Pooh",
+        CurrentValue = false,
+        Flag = "PoohHighlightToggle",
+        Callback = function(Value)
+            highlight.Enabled = Value
+        end,
+    })
+
+    -- Generic Folder ESP
+    local function createFolderESP(folder, espName, color)
+        local enabled = false
+        local highlights = {}
+
+        local function addESP(object)
+            if not (object:IsA("Model") or object:IsA("BasePart")) then
+                return
+            end
+
+            if highlights[object] then
+                return
+            end
+
+            local esp = Instance.new("Highlight")
+            esp.Name = espName
+            esp.FillColor = color
+            esp.OutlineColor = Color3.fromRGB(255, 255, 255)
+            esp.FillTransparency = 0.5
+            esp.Adornee = object
+            esp.Enabled = enabled
+            esp.Parent = object
+
+            highlights[object] = esp
+        end
+
+        local function removeESP(object)
+            if highlights[object] then
+                highlights[object]:Destroy()
+                highlights[object] = nil
+            end
+        end
+
+        local function updateESP()
+            for _, object in ipairs(folder:GetDescendants()) do
+                if object:IsA("Model") or object:IsA("BasePart") then
+                    addESP(object)
+                end
+            end
+
+            for object, esp in pairs(highlights) do
+                if not object:IsDescendantOf(folder) then
+                    removeESP(object)
+                end
+            end
+        end
+
+        folder.DescendantAdded:Connect(function(object)
+            if enabled then
+                addESP(object)
+            end
+        end)
+
+        folder.DescendantRemoving:Connect(function(object)
+            removeESP(object)
+        end)
+
+        return function(state)
+            enabled = state
+
+            if enabled then
+                updateESP()
+            end
+
+            for _, esp in pairs(highlights) do
+                esp.Enabled = enabled
+            end
+        end
+    end
+
+    -- Search Items ESP
+    local toggleSearchESP = createFolderESP(
+        search,
+        "SearchItemESP",
+        Color3.fromRGB(0, 255, 0)
+    )
+
+    Tab:CreateToggle({
+        Name = "Search Items ESP",
+        CurrentValue = false,
+        Flag = "SearchItemsESP",
+        Callback = toggleSearchESP,
+    })
+
+    -- Honey Bottles ESP
+    local toggleHoneyESP = createFolderESP(
+        honey,
+        "HoneyBottleESP",
+        Color3.fromRGB(255, 200, 0)
+    )
+
+    Tab:CreateToggle({
+        Name = "Honey Bottles ESP",
+        CurrentValue = false,
+        Flag = "HoneyBottlesESP",
+        Callback = toggleHoneyESP,
+    })
+
+    -- Remove Walls
+    local function removeWalls()
+        for _, v in ipairs(workspace:GetDescendants()) do
+            if v.Name:lower():find("wall", 1, true) then
+                v:Destroy()
+            end
+        end
+    end
+
+    Tab:CreateToggle({
+        Name = "Remove Walls",
+        CurrentValue = false,
+        Flag = "RemoveWalls",
+        Callback = function(Value)
+            if Value then
+                removeWalls()
+            end
+        end,
+    })
+
+    local lockers = workspace:WaitForChild("ChristmasDecor"):WaitForChild("Lockers")
+
+    local lockerHighlight = Instance.new("Highlight")
+    lockerHighlight.Name = "LockerESP"
+    lockerHighlight.FillColor = Color3.fromRGB(0, 255, 255)
+    lockerHighlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+    lockerHighlight.FillTransparency = 0.5
+    lockerHighlight.Enabled = false
+    lockerHighlight.Adornee = lockers
+    lockerHighlight.Parent = lockers
+
+    Tab:CreateToggle({
+        Name = "Locker ESP",
+        CurrentValue = false,
+        Flag = "LockerESP",
+        Callback = function(Value)
+            lockerHighlight.Enabled = Value
+        end,
+    })
+end
+
+--ts was  a waste of time
+if game.PlaceId == 117097415191933 then
+    local Tab = Window:CreateTab("Visuals", 4483362458)
+    local jews = workspace:WaitForChild("FlightNpcs")
+
+    local lounge = workspace.FlightMap.Scenes.Gate.Lounge.Barrier
+
+    local function removeNPCs()
+        for _, v in ipairs(jews:GetDescendants()) do
+            if v:IsA("Model") then
+                v:Destroy()
+            end
+        end
+    end
+
+    Tab:CreateToggle({
+        Name = "Remove Flight NPCs",
+        CurrentValue = false,
+        Flag = "becomeanartist",
+        Callback = function(Value)
+            if Value then
+                removeNPCs()
+            end
+        end,
+    })
+
+    
+    Tab:CreateToggle({
+        Name = "unlock lounge",
+        CurrentValue = false,
+        Flag = "asdadsa",
+        Callback = function(Value)
+            if Value then
+                lounge:Destroy()
+            end
+        end,
+    })
+end

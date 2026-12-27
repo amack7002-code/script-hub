@@ -5108,6 +5108,27 @@ UniTab:CreateButton({
 	end
 })
 
+UniTab:CreateToggle({
+		Name = "player esp",
+		CurrentValue = false,
+		Callback = function(state)
+			local Players = game:GetService("Players")
+
+			for _, player in pairs(Players:GetPlayers()) do
+				if player.Character and not player.Character:FindFirstChild("esp") then
+					local esp = Instance.new("Highlight")
+					esp.Name = "esp"
+					esp.Parent = player.Character
+					-- Optional: customize the highlight
+					esp.FillColor = Color3.fromRGB(255, 0, 0)
+					esp.OutlineColor = Color3.fromRGB(255, 255, 255)
+					esp.FillTransparency = 0.5
+					esp.OutlineTransparency = 0
+				end
+			end
+		end
+	})
+
 	-- local function ToggleBypass(active)
 	-- 	State.Bypass = active
 	-- 	if State.BypassConnection then State.BypassConnection:Disconnect() State.BypassConnection = nil end
