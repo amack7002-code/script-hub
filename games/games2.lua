@@ -3135,12 +3135,12 @@ if game.PlaceId == 73632514185270 then
         end,
     })
 
-    
 end
 
 if game.PlaceId == 112687920950453 then
-        _G.NotGames2 = false
-        local tab = Window:CreateTab("namub", 4483362458)
+    _G.NotGames2 = false
+
+    local tab = Window:CreateTab("namub", 4483362458)
     local Players = game:GetService("Players")
     local lplr = Players.LocalPlayer
 
@@ -3150,7 +3150,6 @@ if game.PlaceId == 112687920950453 then
     local autoSleep = false
     local familyESP = false
 
-    local sleepConnection
     local stateConnection
     local familyHighlight
 
@@ -3174,7 +3173,6 @@ if game.PlaceId == 112687920950453 then
 
         local character = lplr.Character
         local hrp = character and character:FindFirstChild("HumanoidRootPart")
-
         if not hrp then return end
 
         local bed = findbed()
@@ -3189,7 +3187,6 @@ if game.PlaceId == 112687920950453 then
         if not part or not part:IsA("BasePart") then return end
 
         hrp.CFrame = part.CFrame
-
         bed.HoldDuration = 0
         bed.MaxActivationDistance = math.huge
 
@@ -3223,7 +3220,8 @@ if game.PlaceId == 112687920950453 then
             local family = getfam()
 
             if family then
-                stateConnection = family:GetAttributeChangedSignal("State"):Connect(checkState)
+                stateConnection =
+                    family:GetAttributeChangedSignal("State"):Connect(checkState)
             end
 
             checkState()
@@ -3257,7 +3255,6 @@ if game.PlaceId == 112687920950453 then
         Name = "Auto Sleep",
         CurrentValue = false,
         Flag = "AutoSleep",
-
         Callback = function(value)
             setAutoSleep(value)
         end,
@@ -3267,20 +3264,20 @@ if game.PlaceId == 112687920950453 then
         Name = "Family ESP",
         CurrentValue = false,
         Flag = "FamilyESP",
-
         Callback = function(value)
             setFamilyESP(value)
         end,
     })
 
-
+    -- TELEPORT BUTTON
     tab:CreateButton({
         Name = "TP to Family Car",
         Callback = function()
-            local character = game:GetService("Players").LocalPlayer.Character
+            local character = Players.LocalPlayer.Character
             local hrp = character and character:FindFirstChild("HumanoidRootPart")
-            local car = workspace:FindFirstChild("Yard")
-                and workspace.Yard:FindFirstChild("FamilyCar")
+
+            local yard = workspace:FindFirstChild("Yard")
+            local car = yard and yard:FindFirstChild("FamilyCar")
 
             if hrp and car then
                 if car:IsA("Model") then
@@ -3291,7 +3288,6 @@ if game.PlaceId == 112687920950453 then
             end
         end,
     })
-
 end
 
 --mouse cha 2
