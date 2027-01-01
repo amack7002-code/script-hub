@@ -3138,194 +3138,194 @@ if game.PlaceId == 73632514185270 then
     
 end
 
-if game.PlaceId == 112687920950453 or game.PlaceId == 112687920950453 then
+if game.PlaceId == 112687920950453 then
         _G.NotGames2 = false
         local tab = Window:CreateTab("namub", 4483362458)
-local Players = game:GetService("Players")
-local lplr = Players.LocalPlayer
+    local Players = game:GetService("Players")
+    local lplr = Players.LocalPlayer
 
-local fam = workspace:WaitForChild("Family")
-local furnish = workspace:WaitForChild("House"):WaitForChild("Furnishing")
+    local fam = workspace:WaitForChild("Family")
+    local furnish = workspace:WaitForChild("House"):WaitForChild("Furnishing")
 
-local autoSleep = false
-local familyESP = false
+    local autoSleep = false
+    local familyESP = false
 
-local sleepConnection
-local stateConnection
-local familyHighlight
+    local sleepConnection
+    local stateConnection
+    local familyHighlight
 
--- FAMILY
-local function getfam()
-    return fam:GetChildren()[1]
-end
-
--- FIND BED
-local function findbed()
-    for _, v in ipairs(furnish:GetDescendants()) do
-        if v:IsA("ProximityPrompt") and v.Enabled then
-            return v
-        end
-    end
-end
-
--- AUTO SLEEP
-local function gotobed()
-    if not autoSleep then return end
-
-    local character = lplr.Character
-    local hrp = character and character:FindFirstChild("HumanoidRootPart")
-
-    if not hrp then return end
-
-    local bed = findbed()
-    if not bed then return end
-
-    local part = bed.Parent
-
-    if part:IsA("Attachment") then
-        part = part.Parent
+    -- FAMILY
+    local function getfam()
+        return fam:GetChildren()[1]
     end
 
-    if not part or not part:IsA("BasePart") then return end
-
-    hrp.CFrame = part.CFrame
-
-    bed.HoldDuration = 0
-    bed.MaxActivationDistance = math.huge
-
-    if typeof(fireProximityPrompt) == "function" then
-        fireProximityPrompt(bed)
-    end
-end
-
-local function checkState()
-    if not autoSleep then return end
-
-    local family = getfam()
-    if not family then return end
-
-    local state = family:GetAttribute("State")
-
-    if state == "Investigate" or state == "Check" then
-        gotobed()
-    end
-end
-
-local function setAutoSleep(value)
-    autoSleep = value
-
-    if stateConnection then
-        stateConnection:Disconnect()
-        stateConnection = nil
-    end
-
-    if autoSleep then
-        local family = getfam()
-
-        if family then
-            stateConnection = family:GetAttributeChangedSignal("State"):Connect(checkState)
-        end
-
-        checkState()
-    end
-end
-
--- FAMILY ESP
-local function setFamilyESP(value)
-    familyESP = value
-
-    if familyHighlight then
-        familyHighlight:Destroy()
-        familyHighlight = nil
-    end
-
-    if familyESP then
-        local family = getfam()
-
-        if family then
-            familyHighlight = Instance.new("Highlight")
-            familyHighlight.Name = "FamilyESP"
-            familyHighlight.FillColor = Color3.fromRGB(255, 0, 0)
-            familyHighlight.OutlineColor = Color3.fromRGB(255, 255, 255)
-            familyHighlight.Parent = family
-        end
-    end
-end
-
--- RAYFIELD TOGGLES
-tab:CreateToggle({
-    Name = "Auto Sleep",
-    CurrentValue = false,
-    Flag = "AutoSleep",
-
-    Callback = function(value)
-        setAutoSleep(value)
-    end,
-})
-
-tab:CreateToggle({
-    Name = "Family ESP",
-    CurrentValue = false,
-    Flag = "FamilyESP",
-
-    Callback = function(value)
-        setFamilyESP(value)
-    end,
-})
-
-
-tab:CreateButton({
-    Name = "TP to Family Car",
-    Callback = function()
-        local character = game:GetService("Players").LocalPlayer.Character
-        local hrp = character and character:FindFirstChild("HumanoidRootPart")
-        local car = workspace:FindFirstChild("Yard")
-            and workspace.Yard:FindFirstChild("FamilyCar")
-
-        if hrp and car then
-            if car:IsA("Model") then
-                hrp.CFrame = car:GetPivot() + Vector3.new(0, 3, 0)
-            elseif car:IsA("BasePart") then
-                hrp.CFrame = car.CFrame + Vector3.new(0, 3, 0)
+    -- FIND BED
+    local function findbed()
+        for _, v in ipairs(furnish:GetDescendants()) do
+            if v:IsA("ProximityPrompt") and v.Enabled then
+                return v
             end
         end
-    end,
-})
+    end
+
+    -- AUTO SLEEP
+    local function gotobed()
+        if not autoSleep then return end
+
+        local character = lplr.Character
+        local hrp = character and character:FindFirstChild("HumanoidRootPart")
+
+        if not hrp then return end
+
+        local bed = findbed()
+        if not bed then return end
+
+        local part = bed.Parent
+
+        if part:IsA("Attachment") then
+            part = part.Parent
+        end
+
+        if not part or not part:IsA("BasePart") then return end
+
+        hrp.CFrame = part.CFrame
+
+        bed.HoldDuration = 0
+        bed.MaxActivationDistance = math.huge
+
+        if typeof(fireProximityPrompt) == "function" then
+            fireProximityPrompt(bed)
+        end
+    end
+
+    local function checkState()
+        if not autoSleep then return end
+
+        local family = getfam()
+        if not family then return end
+
+        local state = family:GetAttribute("State")
+
+        if state == "Investigate" or state == "Check" then
+            gotobed()
+        end
+    end
+
+    local function setAutoSleep(value)
+        autoSleep = value
+
+        if stateConnection then
+            stateConnection:Disconnect()
+            stateConnection = nil
+        end
+
+        if autoSleep then
+            local family = getfam()
+
+            if family then
+                stateConnection = family:GetAttributeChangedSignal("State"):Connect(checkState)
+            end
+
+            checkState()
+        end
+    end
+
+    -- FAMILY ESP
+    local function setFamilyESP(value)
+        familyESP = value
+
+        if familyHighlight then
+            familyHighlight:Destroy()
+            familyHighlight = nil
+        end
+
+        if familyESP then
+            local family = getfam()
+
+            if family then
+                familyHighlight = Instance.new("Highlight")
+                familyHighlight.Name = "FamilyESP"
+                familyHighlight.FillColor = Color3.fromRGB(255, 0, 0)
+                familyHighlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+                familyHighlight.Parent = family
+            end
+        end
+    end
+
+    -- RAYFIELD TOGGLES
+    tab:CreateToggle({
+        Name = "Auto Sleep",
+        CurrentValue = false,
+        Flag = "AutoSleep",
+
+        Callback = function(value)
+            setAutoSleep(value)
+        end,
+    })
+
+    tab:CreateToggle({
+        Name = "Family ESP",
+        CurrentValue = false,
+        Flag = "FamilyESP",
+
+        Callback = function(value)
+            setFamilyESP(value)
+        end,
+    })
+
+
+    tab:CreateButton({
+        Name = "TP to Family Car",
+        Callback = function()
+            local character = game:GetService("Players").LocalPlayer.Character
+            local hrp = character and character:FindFirstChild("HumanoidRootPart")
+            local car = workspace:FindFirstChild("Yard")
+                and workspace.Yard:FindFirstChild("FamilyCar")
+
+            if hrp and car then
+                if car:IsA("Model") then
+                    hrp.CFrame = car:GetPivot() + Vector3.new(0, 3, 0)
+                elseif car:IsA("BasePart") then
+                    hrp.CFrame = car.CFrame + Vector3.new(0, 3, 0)
+                end
+            end
+        end,
+    })
 
 end
 
 --mouse cha 2
 if game.PlaceId == 89146715246556 then
             _G.NotGames2 = false
-        local tab = Window:CreateTab("maibn", 4483362458)
+    local tab = Window:CreateTab("maibn", 4483362458)
 
-        tab:CreateButton({
-            Name = "mouses esp ha",
-            Callback = function()
-                for i, v in pairs(workspace:GetChildren()) do
-                    if v.Name:find("Visual") then
+    tab:CreateButton({
+        Name = "mouses esp ha",
+        Callback = function()
+            for i, v in pairs(workspace:GetChildren()) do
+                if v.Name:find("Visual") then
+                    local esp = Instance.new("Highlight")
+                    esp.Adornee = v
+                    esp.Parent = v
+                end
+            end
+        end,
+    })
+
+    tab:CreateButton({
+        Name = "collectable esp",
+        Callback = function()
+            for i, v in pairs(workspace:GetDescendants()) do
+                if v:IsA("ProximityPrompt") then
+                    local parent = v.Parent
+
+                    if parent and parent:IsA("Model") then
                         local esp = Instance.new("Highlight")
-                        esp.Adornee = v
-                        esp.Parent = v
+                        esp.Adornee = parent
+                        esp.Parent = parent
                     end
                 end
-            end,
-        })
-
-        tab:CreateButton({
-            Name = "collectable esp",
-            Callback = function()
-                for i, v in pairs(workspace:GetDescendants()) do
-                    if v:IsA("ProximityPrompt") then
-                        local parent = v.Parent
-
-                        if parent and parent:IsA("Model") then
-                            local esp = Instance.new("Highlight")
-                            esp.Adornee = parent
-                            esp.Parent = parent
-                        end
-                    end
-                end
-            end,
-        })
+            end
+        end,
+    })
 end
