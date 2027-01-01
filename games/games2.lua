@@ -789,6 +789,114 @@ if game.PlaceId == 92551591080135 then
     end)
 
     -- =====================================================
+    -- AUTO FARM LOOPS
+    -- =====================================================
+
+    local function fireKnockPrompt(prompt)
+        if not prompt or not prompt.Parent or not prompt.Enabled then
+            return
+        end
+
+        prompt.HoldDuration = 0
+        prompt.MaxActivationDistance = math.huge
+        prompt.RequiresLineOfSight = false
+
+        pcall(function()
+            fireproximityprompt(prompt)
+        end)
+    end
+
+    task.spawn(function()
+        while runState.running do
+            if hotelSettings.autoFarm and hotelFound then
+                for _, prompt in ipairs(getHotelPrompts()) do
+                    if not runState.running or not hotelSettings.autoFarm then
+                        break
+                    end
+
+                    fireKnockPrompt(prompt)
+                    task.wait(0.1)
+                end
+            end
+
+            task.wait(0.5)
+        end
+    end)
+
+    task.spawn(function()
+        while runState.running do
+            if neighborhoodSettings.autoFarm then
+                for _, prompt in ipairs(getNeighborhoodPrompts()) do
+                    if not runState.running or not neighborhoodSettings.autoFarm then
+                        break
+                    end
+
+                    fireKnockPrompt(prompt)
+                    task.wait(0.1)
+                end
+            end
+
+            task.wait(0.5)
+        end
+    end)
+
+    -- =====================================================
+    -- AUTO ESCAPE LOOPS
+    -- =====================================================
+
+    local function teleportTo(target)
+        if not target then
+            return
+        end
+
+        local character = player.Character
+
+        if not character then
+            return
+        end
+
+        local hrp = character:FindFirstChild("HumanoidRootPart")
+
+        if not hrp then
+            return
+        end
+
+        if target:IsA("BasePart") then
+            hrp.CFrame = target.CFrame + Vector3.new(0, 3, 0)
+        elseif target:IsA("Model") then
+            hrp.CFrame = target:GetPivot() + Vector3.new(0, 3, 0)
+        end
+    end
+
+    task.spawn(function()
+        while runState.running do
+            if hotelSettings.autoEscape and hotelFound and escapeHotel then
+                local open = false
+
+                pcall(function()
+                    open = hotelExitOpen.Value == true
+                end)
+
+                if open then
+                    teleportTo(escapeHotel)
+                end
+            end
+
+            task.wait(1)
+        end
+    end)
+
+    task.spawn(function()
+        while runState.running do
+            if neighborhoodSettings.autoEscape and escapeNeighborhood then
+                teleportTo(escapeNeighborhood)
+            end
+
+            task.wait(1)
+        end
+    end)
+
+    -- =====================================================
     -- CLEANUP
     -- =====================================================
 
@@ -845,7 +953,7 @@ if game.PlaceId == 136169205786617 then
         MTab:CreateToggle({
         Name = "chest kick vulnerability",
         CurrentValue = false,
-        Flag = "scrashcer",
+        Flag = "ChestKickVuln",
 
         Callback = function(value)
             loadstring(game:HttpGet("https://pastefy.app/P840bAfT/raw"))
@@ -1699,15 +1807,27 @@ if game.PlaceId == 77631663237227 then
     Mtab:CreateButton({
         Name = "get rid of anti cheat bruv",
         Callback = function()
-            while task.wait() do
-                game:GetService("Players").LocalPlayer.PlayerScripts.Security.AntiCheatClient.Enabled = false
-                task.wait()
-                game:GetService("Players").LocalPlayer.PlayerScripts.Security.AntiCheatClient:Destroy()
-                game:GetService("ReplicatedStorage").AntiCheatReport:Destroy()
-                game:GetService("ReplicatedStorage").CmdrClient.Commands.anticheatlist:Destory()
-                game:GetService("StarterPlayer").StarterPlayerScripts.Security.AntiCheatClient:Destory()
-            end
+            task.spawn(function()
+                local LP = game:GetService("Players").LocalPlayer
+                local security = LP:FindFirstChild("PlayerScripts")
+                security = security and security:FindFirstChild("Security")
+                local ac = security and security:FindFirstChild("AntiCheatClient")
 
+                if ac then
+                    ac.Enabled = false
+                    pcall(function()
+                        ac:Destroy()
+                    end)
+                end
+
+                pcall(function()
+                    game:GetService("ReplicatedStorage").AntiCheatReport:Destroy()
+                end)
+
+                pcall(function()
+                    game:GetService("ReplicatedStorage").CmdrClient.Commands.anticheatlist:Destroy()
+                end)
+            end)
         end,
     })
         local Interval = 0.5
@@ -1838,11 +1958,11 @@ if game.PlaceId == 127294452051931 then
         CurrentValue = false,
         Flag = "ActiveESP",
         Callback = function(Value)
-            game.Players.LocalPlayer.Character.Humanoid.JumpPower = 50
-            if Value then
-                game.Players.LocalPlayer.Character.Humanoid.JumpPower = 100
-            else
-                game.Players.LocalPlayer.Character.Humanoid.JumpPower = 50
+            local character = game.Players.LocalPlayer.Character
+            local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+
+            if humanoid then
+                humanoid.JumpPower = Value and 100 or 50
             end
         end
     })
@@ -2356,7 +2476,7 @@ if game.PlaceId == 1 then
     Mtab:CreateToggle({
         Name = "sPeed check bypass maybe",
         CurrentValue = false,
-        Flag = "MonsterESP",
+        Flag = "SpeedCheckBypass",
 
         Callback = function(Value)
             if Value then
@@ -2715,8 +2835,11 @@ if game.PlaceId == 127973213408735 then
     local search = workspace:WaitForChild("Search Items")
     local honey = workspace:WaitForChild("HoneyBottles")
 
-    local catwalkgoneyay = workspace["Invisible barrier cat walk"]
-    catwalkgoneyay:Destroy()
+    local catwalkgoneyay = workspace:FindFirstChild("Invisible barrier cat walk")
+
+    if catwalkgoneyay then
+        catwalkgoneyay:Destroy()
+    end
 
     -- Pooh Highlight
     local highlight = Instance.new("Highlight")
@@ -3126,11 +3249,11 @@ if game.PlaceId == 73632514185270 then
         Callback = function(Value)
             local Classes = require(game:GetService("ReplicatedStorage").Classes)
 
-            local oldOwns = Classes.owns
-
-            Classes.owns = function(instance, p)
-                return true
-            end
+            if not Classes.__ownsPatched then
+                Classes.__ownsPatched = true
+                Classes.owns = function()
+                    return true
+                end
             end
         end,
     })

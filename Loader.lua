@@ -19,7 +19,7 @@ end
 --========================================================
 -- Rayfield UI Setup
 --========================================================
-getgenv().RAYFIELD_SECURE = true
+getgenv().RAYFIELD_SECURE = false
 getgenv().RAYFIELD_ASSET_ID = nil -- your re-uploaded model
 
 local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
@@ -131,9 +131,8 @@ HomeTab:CreateButton({
     end
 })
 
--- After creating Window, store it in getgenv
-getgenv().RayfieldWindow = Window
-getgenv().RayfieldLib = Rayfield
+_G.RayfieldWindow = Window
+_G.RayfieldLib = Rayfield
 
 -- Then your download function
 local function downloadGame(url)
