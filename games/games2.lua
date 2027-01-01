@@ -2922,103 +2922,197 @@ if game.PlaceId == 86277251633288 then
 end
 
 --el silbon
-if game.PlaceId == 110630095733829  then
-        _G.NotGames2 = false
+if game.PlaceId == 110630095733829 then
+    _G.NotGames2 = false
+
     local Tab = Window:CreateTab("Visuals", 4483362458)
+    local player = Players.LocalPlayer
+
+    -- =====================================================
+    -- FOOD ESP
+    -- =====================================================
+
+    local foodFolder = workspace:WaitForChild("FoodItems")
+    local foodESPEnabled = false
+    local foodConnections = {}
+
+    local function addFoodESP(object)
+        if not foodESPEnabled or not object:IsA("Model") and not object:IsA("BasePart") then
+            return
+        end
+
+        if object:FindFirstChild("dildough") then
+            return
+        end
+
+        local esp = Instance.new("Highlight")
+        esp.Name = "dildough"
+        esp.Adornee = object
+        esp.Parent = object
+    end
+
+    local function clearFoodESP()
+        for _, object in ipairs(foodFolder:GetChildren()) do
+            local esp = object:FindFirstChild("dildough")
+            if esp then
+                esp:Destroy()
+            end
+        end
+    end
 
     Tab:CreateToggle({
         Name = "food esp",
         CurrentValue = false,
-        Flag = "ExampleFlag",
+        Flag = "ElSilbonFoodESP",
         Callback = function(Value)
-            local food = workspace.FoodItems
+            foodESPEnabled = Value
 
-            for i,v in pairs(food:GetChildren()) do
-                local esp = Instance.new("Highlight")
-                esp.parent = v
-                esp.Name = "dildough"
+            if foodConnections.added then
+                foodConnections.added:Disconnect()
+                foodConnections.added = nil
+            end
+
+            if Value then
+                for _, object in ipairs(foodFolder:GetChildren()) do
+                    addFoodESP(object)
+                end
+
+                foodConnections.added = foodFolder.ChildAdded:Connect(function(object)
+                    task.defer(addFoodESP, object)
+                end)
+            else
+                clearFoodESP()
             end
         end,
     })
 
-        Tab:CreateToggle({
-        Name = "silbonnna esp",
-        CurrentValue = false,
-        Flag = "ExampleFlag",
-        Callback = function(Value)
-            local silbooon = workspace.Silbones
-            for i,v in pairs(silbooon:GetChildren()) do
-                local esp = Instance.new("Highlight")
-                esp.parent = v
-                esp.Name = "silbonnna"
-            end
-        end,
-    })
+    -- =====================================================
+    -- SILBON ESP
+    -- =====================================================
 
-    local Players = game:GetService("Players")
-local player = Players.LocalPlayer
+    local silbonesFolder = workspace:WaitForChild("Silbones")
+    local silbonESPEnabled = false
+    local silbonConnections = {}
 
-local overrideEnabled = false
-local attributeConnection
-local overriding = false
-
-local function setupCharacter(character)
-    if attributeConnection then
-        attributeConnection:Disconnect()
-        attributeConnection = nil
-    end
-
-    if not overrideEnabled then
-        return
-    end
-
-    local function apply()
-        if overriding or not overrideEnabled then
+    local function addSilbonESP(object)
+        if not silbonESPEnabled or not object:IsA("Model") and not object:IsA("BasePart") then
             return
         end
 
-        overriding = true
+        if object:FindFirstChild("silbonnna") then
+            return
+        end
 
-        character:SetAttribute("Stamina", 100)
-        character:SetAttribute("Thirst", 100)
-        character:SetAttribute("Hunger", 100)
-
-        overriding = false
+        local esp = Instance.new("Highlight")
+        esp.Name = "silbonnna"
+        esp.Adornee = object
+        esp.Parent = object
     end
 
-    apply()
-
-    for _, attribute in ipairs({
-        "Stamina",
-        "Thirst",
-        "Hunger"
-    }) do
-        character:GetAttributeChangedSignal(attribute):Connect(apply)
-    end
-end
-
-local characterConnection = player.CharacterAdded:Connect(setupCharacter)
-
-tab:CreateToggle({
-    Name = "Infinite Stamina / Hunger / Thirst",
-    CurrentValue = false,
-    Flag = "InfiniteStats",
-
-    Callback = function(value)
-        overrideEnabled = value
-
-        if value then
-            if player.Character then
-                setupCharacter(player.Character)
-            end
-        else
-            if attributeConnection then
-                attributeConnection:Disconnect()
-                attributeConnection = nil
+    local function clearSilbonESP()
+        for _, object in ipairs(silbonesFolder:GetChildren()) do
+            local esp = object:FindFirstChild("silbonnna")
+            if esp then
+                esp:Destroy()
             end
         end
-    end,
-})
+    end
+
+    Tab:CreateToggle({
+        Name = "silbonnna esp",
+        CurrentValue = false,
+        Flag = "ElSilbonMonsterESP",
+        Callback = function(Value)
+            silbonESPEnabled = Value
+
+            if silbonConnections.added then
+                silbonConnections.added:Disconnect()
+                silbonConnections.added = nil
+            end
+
+            if Value then
+                for _, object in ipairs(silbonesFolder:GetChildren()) do
+                    addSilbonESP(object)
+                end
+
+                silbonConnections.added = silbonesFolder.ChildAdded:Connect(function(object)
+                    task.defer(addSilbonESP, object)
+                end)
+            else
+                clearSilbonESP()
+            end
+        end,
+    })
+
+    -- =====================================================
+    -- INFINITE STAMINA / THIRST / HUNGER
+    -- =====================================================
+
+    local overrideEnabled = false
+    local attributeConnections = {}
+    local overriding = false
+    local attributes = {"Stamina", "Thirst", "Hunger"}
+
+    local function disconnectAttributeConnections()
+        for _, connection in ipairs(attributeConnections) do
+            if connection.Connected then
+                connection:Disconnect()
+            end
+        end
+        table.clear(attributeConnections)
+    end
+
+    local function setupCharacter(character)
+        disconnectAttributeConnections()
+
+        if not overrideEnabled or not character then
+            return
+        end
+
+        local function apply()
+            if overriding or not overrideEnabled or not character.Parent then
+                return
+            end
+
+            overriding = true
+            for _, attribute in ipairs(attributes) do
+                if character:GetAttribute(attribute) ~= 100 then
+                    character:SetAttribute(attribute, 100)
+                end
+            end
+            overriding = false
+        end
+
+        apply()
+
+        for _, attribute in ipairs(attributes) do
+            table.insert(
+                attributeConnections,
+                character:GetAttributeChangedSignal(attribute):Connect(apply)
+            )
+        end
+    end
+
+    local characterConnection = player.CharacterAdded:Connect(function(character)
+        setupCharacter(character)
+    end)
+
+    Tab:CreateToggle({
+        Name = "Infinite Stamina / Hunger / Thirst",
+        CurrentValue = false,
+        Flag = "ElSilbonInfiniteStats",
+        Callback = function(value)
+            overrideEnabled = value
+
+            if value then
+                if player.Character then
+                    setupCharacter(player.Character)
+                end
+            else
+                disconnectAttributeConnections()
+            end
+        end,
+    })
 end
 
 --el sibon lobby
