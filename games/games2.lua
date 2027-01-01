@@ -1829,7 +1829,7 @@ end
 
 --another bite by night clone
 if game.PlaceId == 127294452051931 then
-_G.NotGames2 = false
+    _G.NotGames2 = false
 
     local Mtab = Window:CreateTab("main", 93364949241311)
 
@@ -1837,8 +1837,8 @@ _G.NotGames2 = false
         Name = "enable jump",
         CurrentValue = false,
         Flag = "ActiveESP",
-        game.Players.LocalPlayer.Character.Humanoid.JumpPower = 50,
         Callback = function(Value)
+            game.Players.LocalPlayer.Character.Humanoid.JumpPower = 50
             if Value then
                 game.Players.LocalPlayer.Character.Humanoid.JumpPower = 100
             else
@@ -1874,7 +1874,7 @@ _G.NotGames2 = false
     })
 
 
-        Mtab:CreateButton({
+    Mtab:CreateButton({
         Name = "player esp",
         Callback = function()
             local aliveFolder = workspace:WaitForChild("PLAYERS"):WaitForChild("ALIVE")
@@ -3124,13 +3124,13 @@ if game.PlaceId == 73632514185270 then
         CurrentValue = false,
         Flag = "tsgameguennilylorelowkkirdkhasnoanticheat",
         Callback = function(Value)
-local Classes = require(game:GetService("ReplicatedStorage").Classes)
+            local Classes = require(game:GetService("ReplicatedStorage").Classes)
 
-local oldOwns = Classes.owns
+            local oldOwns = Classes.owns
 
-Classes.owns = function(instance, p)
-    return true
-end
+            Classes.owns = function(instance, p)
+                return true
+            end
             end
         end,
     })
