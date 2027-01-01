@@ -1366,67 +1366,67 @@ if game.PlaceId == 89440018933049 then
     _G.NotGames2 = false
      local Tab = Window:CreateTab("main", 93364949241311)
 
-local mickey = workspace:WaitForChild("MickeyVisual")
+    local mickey = workspace:WaitForChild("MickeyVisual")
 
-local function createEsp(v)
-    if not v or v:FindFirstChild("esp") then
-        return
+    local function createEsp(v)
+        if not v or v:FindFirstChild("esp") then
+            return
+        end
+
+        local esp = Instance.new("Highlight")
+        esp.Name = "esp"
+        esp.FillColor = Color3.fromRGB(255, 0, 0)
+        esp.OutlineColor = Color3.fromRGB(255, 255, 255)
+        esp.Adornee = v
+        esp.Parent = v
+
+        return esp
     end
 
-    local esp = Instance.new("Highlight")
-    esp.Name = "esp"
-    esp.FillColor = Color3.fromRGB(255, 0, 0)
-    esp.OutlineColor = Color3.fromRGB(255, 255, 255)
-    esp.Adornee = v
-    esp.Parent = v
+    local function removeEsp(v)
+        if not v then return end
 
-    return esp
-end
-
-local function removeEsp(v)
-    if not v then return end
-
-    local esp = v:FindFirstChild("esp")
-    if esp then
-        esp:Destroy()
-    end
-end
-
-Tab:CreateToggle({
-    Name = "Mickey ESP",
-    CurrentValue = false,
-    Flag = "MickeyESP",
-
-    Callback = function(Value)
-        if Value then
-            createEsp(mickey)
-        else
-            removeEsp(mickey)
+        local esp = v:FindFirstChild("esp")
+        if esp then
+            esp:Destroy()
         end
     end
-})
 
-Tab:CreateButton({
-    Name = "Go to safe spot",
-    Callback = function()
-        local player = game.Players.LocalPlayer
-        local character = player.Character or player.CharacterAdded:Wait()
-        local hrp = character:WaitForChild("HumanoidRootPart")
+    Tab:CreateToggle({
+        Name = "Mickey ESP",
+        CurrentValue = false,
+        Flag = "MickeyESP",
 
-        hrp.CFrame = CFrame.new(0, 71, 628)
-    end,
-})
-
-Tab:CreateButton({
-    Name = "Instant opens stuff",
-    Callback = function()
-        for _, v in ipairs(game:GetDescendants()) do
-            if v:IsA("ProximityPrompt") then
-                v.HoldDuration = 0
+        Callback = function(Value)
+            if Value then
+                createEsp(mickey)
+            else
+                removeEsp(mickey)
             end
         end
-    end,
-})
+    })
+
+    Tab:CreateButton({
+        Name = "Go to safe spot",
+        Callback = function()
+            local player = game.Players.LocalPlayer
+            local character = player.Character or player.CharacterAdded:Wait()
+            local hrp = character:WaitForChild("HumanoidRootPart")
+
+            hrp.CFrame = CFrame.new(0, 71, 628)
+        end,
+    })
+
+    Tab:CreateButton({
+        Name = "Instant opens stuff",
+        Callback = function()
+            for _, v in ipairs(game:GetDescendants()) do
+                if v:IsA("ProximityPrompt") then
+                    v.HoldDuration = 0
+                end
+            end
+        end,
+    })
 
 end
 
@@ -2680,6 +2680,7 @@ end
 
 --goofan
 if game.PlaceId == 124370608654419 then
+            _G.NotGames2 = false
 	local Tab = Window:CreateTab("Visuals", 4483362458)
 	local player = game:GetService("Players").LocalPlayer
 	local goofy = workspace:WaitForChild("Monster"):WaitForChild("Gofan")
@@ -2707,6 +2708,7 @@ end
 
 --pooh
 if game.PlaceId == 127973213408735 then
+            _G.NotGames2 = false
     local Tab = Window:CreateTab("Visuals", 4483362458)
 
     local poo = workspace:WaitForChild("PoohMonster")
@@ -2876,6 +2878,7 @@ end
 
 --ts was  a waste of time
 if game.PlaceId == 117097415191933 then
+            _G.NotGames2 = false
     local Tab = Window:CreateTab("Visuals", 4483362458)
     local jews = workspace:WaitForChild("FlightNpcs")
 
@@ -2911,4 +2914,324 @@ if game.PlaceId == 117097415191933 then
             end
         end,
     })
+end
+
+if game.PlaceId == 86277251633288 then
+
+
+end
+
+--el silbon
+if game.PlaceId == 110630095733829  then
+        _G.NotGames2 = false
+    local Tab = Window:CreateTab("Visuals", 4483362458)
+
+    Tab:CreateToggle({
+        Name = "food esp",
+        CurrentValue = false,
+        Flag = "ExampleFlag",
+        Callback = function(Value)
+            local food = workspace.FoodItems
+
+            for i,v in pairs(food:GetChildren()) do
+                local esp = Instance.new("Highlight")
+                esp.parent = v
+                esp.Name = "dildough"
+            end
+        end,
+    })
+
+        Tab:CreateToggle({
+        Name = "silbonnna esp",
+        CurrentValue = false,
+        Flag = "ExampleFlag",
+        Callback = function(Value)
+            local silbooon = workspace.Silbones
+            for i,v in pairs(silbooon:GetChildren()) do
+                local esp = Instance.new("Highlight")
+                esp.parent = v
+                esp.Name = "silbonnna"
+            end
+        end,
+    })
+
+    local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local overrideEnabled = false
+local attributeConnection
+local overriding = false
+
+local function setupCharacter(character)
+    if attributeConnection then
+        attributeConnection:Disconnect()
+        attributeConnection = nil
+    end
+
+    if not overrideEnabled then
+        return
+    end
+
+    local function apply()
+        if overriding or not overrideEnabled then
+            return
+        end
+
+        overriding = true
+
+        character:SetAttribute("Stamina", 100)
+        character:SetAttribute("Thirst", 100)
+        character:SetAttribute("Hunger", 100)
+
+        overriding = false
+    end
+
+    apply()
+
+    for _, attribute in ipairs({
+        "Stamina",
+        "Thirst",
+        "Hunger"
+    }) do
+        character:GetAttributeChangedSignal(attribute):Connect(apply)
+    end
+end
+
+local characterConnection = player.CharacterAdded:Connect(setupCharacter)
+
+tab:CreateToggle({
+    Name = "Infinite Stamina / Hunger / Thirst",
+    CurrentValue = false,
+    Flag = "InfiniteStats",
+
+    Callback = function(value)
+        overrideEnabled = value
+
+        if value then
+            if player.Character then
+                setupCharacter(player.Character)
+            end
+        else
+            if attributeConnection then
+                attributeConnection:Disconnect()
+                attributeConnection = nil
+            end
+        end
+    end,
+})
+end
+
+--el sibon lobby
+if game.PlaceId == 73632514185270 then
+    local Tab = Window:CreateTab("Visuals", 4483362458)
+    _G.NotGames2 = false
+    Tab:CreateToggle({
+        Name = "client own all class",
+        CurrentValue = false,
+        Flag = "tsgameguennilylorelowkkirdkhasnoanticheat",
+        Callback = function(Value)
+local Classes = require(game:GetService("ReplicatedStorage").Classes)
+
+local oldOwns = Classes.owns
+
+Classes.owns = function(instance, p)
+    return true
+end
+            end
+        end,
+    })
+
+    
+end
+
+if game.PlaceId == 112687920950453 or game.PlaceId == 112687920950453 then
+        _G.NotGames2 = false
+        local tab = Window:CreateTab("namub", 4483362458)
+local Players = game:GetService("Players")
+local lplr = Players.LocalPlayer
+
+local fam = workspace:WaitForChild("Family")
+local furnish = workspace:WaitForChild("House"):WaitForChild("Furnishing")
+
+local autoSleep = false
+local familyESP = false
+
+local sleepConnection
+local stateConnection
+local familyHighlight
+
+-- FAMILY
+local function getfam()
+    return fam:GetChildren()[1]
+end
+
+-- FIND BED
+local function findbed()
+    for _, v in ipairs(furnish:GetDescendants()) do
+        if v:IsA("ProximityPrompt") and v.Enabled then
+            return v
+        end
+    end
+end
+
+-- AUTO SLEEP
+local function gotobed()
+    if not autoSleep then return end
+
+    local character = lplr.Character
+    local hrp = character and character:FindFirstChild("HumanoidRootPart")
+
+    if not hrp then return end
+
+    local bed = findbed()
+    if not bed then return end
+
+    local part = bed.Parent
+
+    if part:IsA("Attachment") then
+        part = part.Parent
+    end
+
+    if not part or not part:IsA("BasePart") then return end
+
+    hrp.CFrame = part.CFrame
+
+    bed.HoldDuration = 0
+    bed.MaxActivationDistance = math.huge
+
+    if typeof(fireProximityPrompt) == "function" then
+        fireProximityPrompt(bed)
+    end
+end
+
+local function checkState()
+    if not autoSleep then return end
+
+    local family = getfam()
+    if not family then return end
+
+    local state = family:GetAttribute("State")
+
+    if state == "Investigate" or state == "Check" then
+        gotobed()
+    end
+end
+
+local function setAutoSleep(value)
+    autoSleep = value
+
+    if stateConnection then
+        stateConnection:Disconnect()
+        stateConnection = nil
+    end
+
+    if autoSleep then
+        local family = getfam()
+
+        if family then
+            stateConnection = family:GetAttributeChangedSignal("State"):Connect(checkState)
+        end
+
+        checkState()
+    end
+end
+
+-- FAMILY ESP
+local function setFamilyESP(value)
+    familyESP = value
+
+    if familyHighlight then
+        familyHighlight:Destroy()
+        familyHighlight = nil
+    end
+
+    if familyESP then
+        local family = getfam()
+
+        if family then
+            familyHighlight = Instance.new("Highlight")
+            familyHighlight.Name = "FamilyESP"
+            familyHighlight.FillColor = Color3.fromRGB(255, 0, 0)
+            familyHighlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+            familyHighlight.Parent = family
+        end
+    end
+end
+
+-- RAYFIELD TOGGLES
+tab:CreateToggle({
+    Name = "Auto Sleep",
+    CurrentValue = false,
+    Flag = "AutoSleep",
+
+    Callback = function(value)
+        setAutoSleep(value)
+    end,
+})
+
+tab:CreateToggle({
+    Name = "Family ESP",
+    CurrentValue = false,
+    Flag = "FamilyESP",
+
+    Callback = function(value)
+        setFamilyESP(value)
+    end,
+})
+
+
+tab:CreateButton({
+    Name = "TP to Family Car",
+    Callback = function()
+        local character = game:GetService("Players").LocalPlayer.Character
+        local hrp = character and character:FindFirstChild("HumanoidRootPart")
+        local car = workspace:FindFirstChild("Yard")
+            and workspace.Yard:FindFirstChild("FamilyCar")
+
+        if hrp and car then
+            if car:IsA("Model") then
+                hrp.CFrame = car:GetPivot() + Vector3.new(0, 3, 0)
+            elseif car:IsA("BasePart") then
+                hrp.CFrame = car.CFrame + Vector3.new(0, 3, 0)
+            end
+        end
+    end,
+})
+
+end
+
+--mouse cha 2
+if game.PlaceId == 89146715246556 then
+            _G.NotGames2 = false
+        local tab = Window:CreateTab("maibn", 4483362458)
+
+        tab:CreateButton({
+            Name = "mouses esp ha",
+            Callback = function()
+                for i, v in pairs(workspace:GetChildren()) do
+                    if v.Name:find("Visual") then
+                        local esp = Instance.new("Highlight")
+                        esp.Adornee = v
+                        esp.Parent = v
+                    end
+                end
+            end,
+        })
+
+        tab:CreateButton({
+            Name = "collectable esp",
+            Callback = function()
+                for i, v in pairs(workspace:GetDescendants()) do
+                    if v:IsA("ProximityPrompt") then
+                        local parent = v.Parent
+
+                        if parent and parent:IsA("Model") then
+                            local esp = Instance.new("Highlight")
+                            esp.Adornee = parent
+                            esp.Parent = parent
+                        end
+                    end
+                end
+            end,
+        })
 end
