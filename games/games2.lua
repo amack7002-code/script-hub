@@ -1,5 +1,5 @@
-local Window = getgenv().RayfieldWindow
-local Rayfield = getgenv().RayfieldLib
+local Window = _G.RayfieldWindow
+local Rayfield = _G.RayfieldLib
 
 if not Window then
     warn("RayfieldWindow not found! Make sure to run the loader first.")
